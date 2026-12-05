@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현장 전기·조명 계산기 — KEC 허용전류·차단기 협조</title>
+<style>
+/* 단일 파일. 외부 폰트·스크립트를 쓰지 않아 인터넷 없이 열립니다.
+   레이아웃: 상단 탭 + 2단 패널, 760px 이하 1단. 표는 패널 안에서만 가로 스크롤. */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#17212b; --muted:#5b6876; --line:#d5dbe2;
+  --accent:#b86a00; --accent-soft:#fdf1dc; --good:#1c7c4a; --warn:#b3261e;
+  --good-soft:#e3f4ea; --warn-soft:#fbe6e4; --info-soft:#eaf1fb; --info:#1f5fa8;
+  --font-body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font-num:ui-monospace,"SFMono-Regular","Cascadia Mono","Consolas","D2Coding",monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12171d; --panel:#1b222a; --ink:#e8edf2; --muted:#9aa7b4; --line:#313b46;
+    --accent:#f0a93a; --accent-soft:#3a2c12; --good:#5fce92; --warn:#ff8a80;
+    --good-soft:#163526; --warn-soft:#3f1c1a; --info-soft:#16273c; --info:#8fbcf5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12171d; --panel:#1b222a; --ink:#e8edf2; --muted:#9aa7b4; --line:#313b46;
+  --accent:#f0a93a; --accent-soft:#3a2c12; --good:#5fce92; --warn:#ff8a80;
+  --good-soft:#163526; --warn-soft:#3f1c1a; --info-soft:#16273c; --info:#8fbcf5;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+header h1{font-size:22px;margin:0;font-weight:700;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid var(--line);padding-bottom:0}
+nav button{font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:9px 11px;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.tab{display:none;flex-direction:column;gap:16px}
+section.tab.on{display:flex}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font-size:15px;margin:0;font-weight:700}
+.panel h2 small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted);min-width:0}
+input,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 8px;width:100%;min-width:0}
+input[type=number]{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=checkbox]{width:auto}
+.check{flex-direction:row;align-items:center;gap:6px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.kpi div{border:1px solid var(--line);border-radius:4px;padding:10px;min-width:0}
+.kpi .big{border-color:var(--accent);background:var(--accent-soft)}
+.kpi .wide{grid-column:1/-1}
+.kpi span{display:block;font-size:12px;color:var(--muted)}
+.kpi b{font-family:var(--font-num);font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:block}
+.kpi b.sm{font-size:16px}
+.kpi i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl.txt td,.tbl.txt th{white-space:normal;text-align:left}
+.tbl.txt table{min-width:320px}
+.tbl.txt td:first-child,.tbl.txt th:first-child{min-width:104px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+td input{min-width:64px}
+td input[type=text]{min-width:104px}
+#m_body td:nth-child(1) input{min-width:184px}
+#m_body td:nth-child(2) input{min-width:92px}
+#m_body td,#m_body th{padding:5px 5px}
+#m_body input{font-size:13px;padding:6px 6px}
+#m_body td input{min-width:48px;padding:6px 4px}
+#wl_body td:nth-child(1) input{min-width:196px}
+tr.best td{background:var(--good-soft)}
+tr.pick td{background:var(--info-soft)}
+tr.dim td{color:var(--muted)}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.ng{background:var(--warn-soft);color:var(--warn)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.note{font-size:13px;color:var(--muted);margin:0}
+.note b{color:var(--ink)}
+.formula{font-family:var(--font-num);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;overflow-x:auto;white-space:nowrap;color:var(--ink)}
+.btn{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;padding:6px 10px;cursor:pointer;align-self:flex-start}
+.btn:hover{border-color:var(--accent)}
+.btnwrap{display:flex;flex-wrap:wrap;gap:6px}
+.btnwrap .btn{align-self:auto}
+ul.refs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+ul.refs a{color:var(--accent);overflow-wrap:anywhere}
+ul.refs span{color:var(--muted)}
+details.faq{border:1px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--bg)}
+details.faq summary{cursor:pointer;font-weight:600;font-size:14px}
+details.faq p{margin:8px 0 0;font-size:14px}
+details.plain{border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+details.plain summary{cursor:pointer;font-weight:600;font-size:14px}
+.lgrid{display:grid;gap:5px;margin-top:2px;max-width:340px}
+.lgrid i{display:block;aspect-ratio:1/1;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+.lgrid i.on{background:var(--accent);border-color:var(--accent)}
+.cap{font-size:12px;color:var(--muted);margin:0}
+.tag{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:0 7px;margin-left:4px;vertical-align:1px}
+@media print{nav{display:none}section.tab{display:block!important}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>현장 전기·조명 계산기</h1>
+  <p>LED 교체 절감 · 브랜드 비교 · 조도·배치 · KEC 허용전류와 차단기 협조까지 한 화면에서.</p>
+  <p class="note">처음 들어 있는 숫자는 예시입니다. 입력값은 이 브라우저에만 저장되며 외부로 전송되지 않습니다(외부 폰트·스크립트 없음, 인터넷 없이 열림).</p>
+</header>
+
+<nav role="tablist" aria-label="계산 종류">
+  <button role="tab" data-t="save" aria-selected="true">① 교체 절감액</button>
+  <button role="tab" data-t="maker" aria-selected="false">② 브랜드 비교</button>
+  <button role="tab" data-t="lux" aria-selected="false">③ 조도·배치</button>
+  <button role="tab" data-t="power" aria-selected="false">④ 전력·배선</button>
+  <button role="tab" data-t="ref" aria-selected="false">⑤ 현장 Q&amp;A·자료</button>
+</nav>
+
+<!-- ① 절감 -->
+<section class="tab on" id="tab-save">
+<div class="grid">
+  <div class="panel">
+    <h2>등기구 조건</h2>
+    <div class="btnwrap" id="s_presets"></div>
+    <div class="fields">
+      <label>기존 소비전력 (W/개)<input type="number" id="s_oldW" value="40" min="0" step="any" inputmode="decimal"></label>
+      <label>교체 소비전력 (W/개)<input type="number" id="s_newW" value="20" min="0" step="any" inputmode="decimal"></label>
+      <label>수량 (개)<input type="number" id="s_qty" value="20" min="0" step="1" inputmode="numeric"></label>
+      <label>하루 점등 시간 (h)<input type="number" id="s_hr" value="10" min="0" max="24" step="any" inputmode="decimal"></label>
+      <label>연간 점등 일수 (일)<input type="number" id="s_day" value="365" min="0" max="366" step="1" inputmode="numeric"></label>
+      <label>교체 비용 (원/개, 자재+노무)<input type="number" id="s_cost" value="15000" min="0" step="any"></label>
+      <label>기존 광속 (lm/개, 모르면 비움)<input type="number" id="s_oldLm" value="" min="0" step="any" placeholder="제품 표기값"></label>
+      <label>교체 광속 (lm/개, 모르면 비움)<input type="number" id="s_newLm" value="" min="0" step="any" placeholder="제품 표기값"></label>
+    </div>
+    <p class="note"><b>안정기 손실을 포함해 넣으세요.</b> 형광등 32W는 자기식 안정기까지 약 40W, 400W 메탈할라이드는 약 440W를 입력전력으로 봅니다(예시값, 안정기 종류에 따라 다름). LED 직관은 안정기 직결형이면 램프 W만 넣습니다.</p>
+
+    <h2>요금 단가</h2>
+    <div class="fields">
+      <label>요금 종별 (전력량요금)
+        <select id="s_tariff"></select></label>
+      <label>전력량요금 (원/kWh)<input type="number" id="s_rate" value="119.0" min="0" step="any"></label>
+      <label>기후환경요금 (원/kWh)<input type="number" id="s_clim" value="9.0" min="0" step="any"></label>
+      <label>연료비조정요금 (원/kWh)<input type="number" id="s_fuel" value="5.0" step="any"></label>
+      <label>부가가치세 (%)<input type="number" id="s_vat" value="10" min="0" step="any"></label>
+      <label>전력산업기반기금 (%)<input type="number" id="s_fund" value="2.7" min="0" step="any"></label>
+    </div>
+    <p class="note">고지서의 실제 단가를 알면 전력량요금 칸에 직접 넣는 것이 가장 정확합니다. 기본요금(계약전력 kW 기준)은 등기구 교체만으로는 바뀌지 않아 계산에서 뺐습니다.</p>
+  </div>
+
+  <div class="panel">
+    <h2>결과</h2>
+    <div class="kpi">
+      <div class="big"><span>연간 절감 요금</span><b id="s_o_won">-</b><i>원</i></div>
+      <div><span>월 평균 절감</span><b id="s_o_mon">-</b><i>원</i></div>
+      <div><span>연간 절감 전력량</span><b id="s_o_kwh">-</b><i>kWh</i></div>
+      <div><span>절감률</span><b id="s_o_pct">-</b><i>%</i></div>
+      <div><span>기존 연간 요금</span><b id="s_o_old">-</b><i>원</i></div>
+      <div><span>교체 후 연간 요금</span><b id="s_o_new">-</b><i>원</i></div>
+      <div><span>적용 단가(세금 포함)</span><b id="s_o_unit">-</b><i>원/kWh</i></div>
+      <div><span>투자 회수 기간</span><b id="s_o_pay">-</b><i>년</i></div>
+    </div>
+    <div id="s_o_light"></div>
+    <div class="formula">절감 kWh = (기존W − 교체W) × 수량 × 하루시간 × 연간일수 ÷ 1000</div>
+    <div class="formula">적용 단가 = (전력량 + 기후환경 + 연료비) × (1 + 부가세% + 기금%)</div>
+    <p class="note"><b>W만 줄이고 광속(lm)이 같이 줄면 조도가 떨어집니다.</b> 교체품의 광속이 기존과 같거나 높은지 먼저 확인하세요. 두 광속을 넣으면 위에 밝기 판정이 나옵니다.</p>
+  </div>
+</div>
+</section>
+
+<!-- ② 브랜드 -->
+<section class="tab" id="tab-maker">
+<div class="panel">
+  <h2>제품별 광효율 비교 <small>아래 제품은 제조사 데이터시트에서 확인한 실제 값입니다</small></h2>
+  <div class="fields">
+    <label>맞추려는 광속 (lm/개)<input type="number" id="m_target" value="2500" min="0" step="any" inputmode="decimal"></label>
+  </div>
+  <p class="note">수량·점등시간·요금 단가는 ① 탭 값을 그대로 씁니다. 단가(원)는 매입가를 직접 넣으세요. 비워 두면 전기요금만 비교됩니다. <b>같은 W라도 lm은 제품에 따라 크게 다릅니다.</b></p>
+  <div class="tbl"><table>
+    <thead><tr>
+      <th>제품</th><th>종류</th><th>W</th><th>lm</th><th>K</th><th>Ra</th><th>단가 원</th>
+      <th>lm/W</th><th>목표광속 환산W</th><th>연간 요금 원</th><th>첫해 비용 원</th><th>최고 효율 대비</th><th></th>
+    </tr></thead>
+    <tbody id="m_body"></tbody>
+  </table></div>
+  <div class="btnwrap">
+    <button class="btn" id="m_add" type="button">빈 행 추가</button>
+    <button class="btn" id="m_reset" type="button">기본 제품으로 되돌리기</button>
+  </div>
+  <details class="plain">
+    <summary>표에 넣은 실제 제품 스펙과 출처</summary>
+    <ul class="refs">
+      <li>필립스 에센셜 LEDBulb 8W — A60, 806lm, 2700K, CRI 80, 100 lm/W, 역률 0.54 <span>· Signify 데이터시트</span></li>
+      <li>필립스 코어프로 LEDBulb 8W — 806lm, 3000K, CRI 80 <span>· Signify 데이터시트</span></li>
+      <li>이케아 SOLHETTA 5W — 806lm, 2700K, CRI 90, 161 lm/W <span>· IKEA 제품정보(에너지 라벨)</span></li>
+      <li>번개표(금호전기) LED 벌브 8W — 6500K, E26, <b>광속·Ra 표기 없음</b>(‘백열 40W / 삼파장 15W 대체’로만 표기) <span>· 유통사 상품정보</span></li>
+      <li>LEDVANCE SubstiTUBE T8 15W — 1200mm, 1800lm, 4000K, Ra≥80, 120 lm/W <span>· LEDVANCE 데이터시트</span></li>
+      <li>LEDVANCE SubstiTUBE T8 UO 15W — 1200mm, 2400lm, 4000K, Ra 83, 160 lm/W <span>· LEDVANCE 카탈로그</span></li>
+      <li>삼성 다운라이트 10W LID310T860C11D — 950lm, 4000K, Ra 80, 95 lm/W <span>· 삼성 LED 카탈로그</span></li>
+      <li>삼성 다운라이트 15W LID315R860C12D — 1534lm, 5000K, Ra 80, 102 lm/W <span>· 삼성 LED 카탈로그</span></li>
+      <li>삼성 평판 40W LIA040Q8B2C11D — 600×600, 4000lm, 5700K, Ra 80, 100 lm/W <span>· 삼성 LED 카탈로그</span></li>
+    </ul>
+    <p class="note">가격은 시점·유통에 따라 크게 달라 표에 넣지 않았습니다. 발주 전 시험성적서(KS·고효율인증)와 실제 입력전력을 확인하세요.</p>
+  </details>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>색온도 선택 가이드</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>공간</th><th>권장 색온도</th></tr></thead>
+      <tbody>
+        <tr><td>침실·휴식</td><td class="num">2700~3000K</td></tr>
+        <tr><td>거실</td><td class="num">3000~4000K</td></tr>
+        <tr><td>주방·욕실</td><td class="num">3500~4000K</td></tr>
+        <tr><td>사무실·회의실</td><td class="num">4000~5000K</td></tr>
+        <tr><td>매장 진열(의류·식품)</td><td class="num">3500~4000K</td></tr>
+        <tr><td>정밀작업·검사</td><td class="num">5000~6500K</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">한 방 안에서 색온도를 섞으면 두 빛이 부딪혀 어색해 보입니다. 방 단위로 통일하고, 거실처럼 용도가 다양한 공간은 주조명 4000K + 간접 2700~3000K로 나누는 방법이 무난합니다.</p>
+  </div>
+  <div class="panel">
+    <h2>연색성(Ra)과 구매 체크</h2>
+    <ul class="refs">
+      <li><b>Ra 80 이상</b> — 일반 조명. KS·고효율 제품의 흔한 값.</li>
+      <li><b>Ra 90 이상</b> — 식품·의류·화장·미술·시술. 색이 돈이 되는 자리.</li>
+      <li><b>‘40W 대체’ 같은 표기만 있고 lm이 없는 제품</b>은 밝기 비교가 불가능합니다. lm/W를 계산할 수 있는 제품을 고르세요.</li>
+      <li><b>역률</b> — LED 전구는 0.5~0.9로 낮은 편입니다(필립스 8W 0.54). 가정용 요금에는 거의 영향이 없지만, 같은 회로에 많이 달면 전선·차단기 산정 전류가 커집니다.</li>
+      <li><b>플리커</b> — SVM ≤ 0.4, PstLM ≤ 1 수준인 제품이 작업장·매장에 적합합니다.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ③ 조도 -->
+<section class="tab" id="tab-lux">
+<div class="grid">
+  <div class="panel">
+    <h2>광속법 <small>실 전체 평균조도</small></h2>
+    <div class="fields">
+      <label>공간 프리셋
+        <select id="l_space"></select></label>
+      <label>실 가로 X (m)<input type="number" id="l_x" value="10" min="0" step="any"></label>
+      <label>실 세로 Y (m)<input type="number" id="l_y" value="8" min="0" step="any"></label>
+      <label>작업면~등기구 높이 H (m)<input type="number" id="l_h" value="2.5" min="0" step="any"></label>
+      <label>등기구 광속 F (lm/개)<input type="number" id="l_f" value="4000" min="0" step="any"></label>
+      <label>등기구 소비전력 (W/개)<input type="number" id="l_w" value="40" min="0" step="any"></label>
+      <label>설치 수량 N (개)<input type="number" id="l_n" value="12" min="0" step="1"></label>
+      <label>조명률 U<input type="number" id="l_u" value="0.6" min="0" max="1" step="0.01"></label>
+      <label>보수율 M<input type="number" id="l_m" value="0.7" min="0" max="1" step="0.01"></label>
+      <label>목표 조도 (lx)<input type="number" id="l_e" value="300" min="0" step="any"></label>
+    </div>
+    <div class="btnwrap">
+      <button class="btn" id="l_um" type="button">이 공간의 권장 U·M 적용</button>
+    </div>
+    <p class="note">조명률은 등기구 배광·실지수·반사율로 정해지며 제조사 조명률표에서 찾습니다. 표가 없을 때 흔히 쓰는 값이 0.5~0.7입니다. 보수율은 LED 실내 0.7~0.8을 많이 씁니다. <b>국부조명(작업등)은 이 계산과 별도로 더합니다.</b></p>
+  </div>
+
+  <div class="panel">
+    <h2>결과</h2>
+    <div class="kpi">
+      <div class="big"><span>현재 수량의 평균조도</span><b id="l_o_e">-</b><i>lx</i></div>
+      <div><span>목표 조도에 필요한 수량</span><b id="l_o_n">-</b><i>개</i></div>
+      <div><span>실지수 K</span><b id="l_o_k">-</b></div>
+      <div><span>면적</span><b id="l_o_a">-</b><i>m²</i></div>
+      <div><span>현재 조명 부하</span><b id="l_o_p">-</b><i>W</i></div>
+      <div><span>필요 수량 기준 부하</span><b id="l_o_p2">-</b><i>W</i></div>
+      <div><span>조명 전력밀도</span><b id="l_o_d">-</b><i>W/m²</i></div>
+      <div><span>추천 색온도</span><b id="l_o_cct" class="sm">프리셋 선택 시</b></div>
+    </div>
+    <div id="l_o_judge"></div>
+    <div class="formula">E = F × N × U × M ÷ A　　N = E × A ÷ (F × U × M)</div>
+    <div class="formula">실지수 K = X × Y ÷ ( H × (X + Y) )</div>
+    <button class="btn" id="l_send" type="button">필요 수량 기준 부하를 ④ 탭으로 보내기</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>등기구 배치 추천 <small>필요 수량 기준</small></h2>
+    <p class="cap" id="l_o_layout">-</p>
+    <div class="lgrid" id="l_o_grid" aria-hidden="true"></div>
+    <p class="note">가로·세로 칸 수를 바꿔 가며 간격이 가장 고르게 나오는 배열을 고릅니다(남는 자리는 빈칸). 벽에서 첫 등기구까지는 간격의 절반을 둡니다. 다운라이트 간격은 제조사 배광자료의 S/H(보통 1.5 이하)를 확인하세요.</p>
+    <div class="formula">간격 Sx = X ÷ 열수, Sy = Y ÷ 행수, 판정 = max(Sx,Sy) ÷ H</div>
+  </div>
+  <div class="panel">
+    <h2>점광원 직하·경사 조도 <small>투광등 1대가 한 점에 주는 조도</small></h2>
+    <div class="fields">
+      <label>광도 I (cd)<input type="number" id="p_i" value="5000" min="0" step="any"></label>
+      <label>등기구 설치 높이 h (m)<input type="number" id="p_h" value="6" min="0" step="any"></label>
+      <label>직하점에서 수평거리 d (m)<input type="number" id="p_d" value="4" min="0" step="any"></label>
+    </div>
+    <div class="kpi">
+      <div class="big"><span>수평면 조도</span><b id="p_o_e">-</b><i>lx</i></div>
+      <div><span>직하 조도</span><b id="p_o_e0">-</b><i>lx</i></div>
+    </div>
+    <div class="formula">Eh = I × cos³θ ÷ h²　　cosθ = h ÷ √(h² + d²)</div>
+    <p class="note">광도는 배광곡선(IES 파일)의 해당 각도 값입니다. 모든 방향 광도가 같다고 보는 근사식입니다.</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>KS A 3011 조도분류 <small>최저 / 표준 / 최고 lx</small></h2>
+    <div class="tbl"><table>
+      <thead><tr><th>분류</th><th>최저</th><th>표준</th><th>최고</th><th>흔한 공간(참고)</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td class="num">3</td><td class="num">4</td><td class="num">6</td><td>야간 최소 보안등</td></tr>
+        <tr><td>B</td><td class="num">6</td><td class="num">10</td><td class="num">15</td><td>옥외 통로</td></tr>
+        <tr><td>C</td><td class="num">15</td><td class="num">20</td><td class="num">30</td><td>옥외 주차 구역</td></tr>
+        <tr><td>D</td><td class="num">30</td><td class="num">40</td><td class="num">60</td><td>지하주차장·비상통로</td></tr>
+        <tr><td>E</td><td class="num">60</td><td class="num">100</td><td class="num">150</td><td>창고</td></tr>
+        <tr><td>F</td><td class="num">150</td><td class="num">200</td><td class="num">300</td><td>점포 전반·음식점 객석</td></tr>
+        <tr><td>G</td><td class="num">300</td><td class="num">400</td><td class="num">600</td><td>사무·점두</td></tr>
+        <tr><td>H</td><td class="num">600</td><td class="num">1000</td><td class="num">1500</td><td>진열·정밀 작업</td></tr>
+        <tr><td>I</td><td class="num">1500</td><td class="num">2000</td><td class="num">3000</td><td>쇼윈도 중점·초정밀</td></tr>
+        <tr><td>J</td><td class="num">3000</td><td class="num">4000</td><td class="num">6000</td><td>산업 정밀 공정</td></tr>
+        <tr><td>K</td><td class="num">6000</td><td class="num">10000</td><td class="num">15000</td><td>특수 검사</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">KS A 3011(2023 확인)은 시설별 표(주택·사무실·상점·공장 등)로 장소별 등급을 배정합니다. 측정 높이는 별도 지정이 없으면 바닥 위 85cm, 앉아서 하는 작업은 40cm입니다.</p>
+  </div>
+  <div class="panel">
+    <h2>산업안전보건기준에 관한 규칙 제8조</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>작업 구분</th><th>조도</th></tr></thead>
+      <tbody>
+        <tr><td>초정밀작업</td><td class="num">750 lx 이상</td></tr>
+        <tr><td>정밀작업</td><td class="num">300 lx 이상</td></tr>
+        <tr><td>보통작업</td><td class="num">150 lx 이상</td></tr>
+        <tr><td>그 밖의 작업</td><td class="num">75 lx 이상</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">값은 KOSHA GUIDE G-121-2015 표 4.1에서 확인했습니다. 현장 점검 때는 이 네 값이 기준선이 되고, 설계는 KS A 3011 등급을 함께 봅니다.</p>
+    <p class="note"><b>계산의 한계.</b> 광속법은 실 전체 평균조도의 근사값입니다. 균제도·눈부심(UGR)·그림자·벽면 밝기는 DIALux evo나 Relux 같은 시뮬레이션으로 확인하세요.</p>
+  </div>
+</div>
+</section>
+
+<!-- ④ 전력 -->
+<section class="tab" id="tab-power">
+<div class="panel">
+  <h2>부하 합산 <small>행을 더해 총 부하를 만듭니다 (합계는 아래 총 부하에 자동 반영)</small></h2>
+  <div class="tbl"><table>
+    <thead><tr><th>부하 이름</th><th>소비전력 W (1대)</th><th>수량</th><th>역률</th><th>사용률 %</th><th>전류 A (220V 단상 환산)</th><th></th></tr></thead>
+    <tbody id="wl_body"></tbody>
+  </table></div>
+  <div class="btnwrap">
+    <select id="wl_preset" style="max-width:280px"></select>
+    <button class="btn" id="wl_add" type="button">선택 부하 추가</button>
+    <button class="btn" id="wl_blank" type="button">빈 행 추가</button>
+  </div>
+  <p class="note" id="wl_sum">-</p>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>선로 조건</h2>
+    <div class="fields">
+      <label>총 부하 (W) <span class="tag">표 합계 자동</span><input type="number" id="w_p" value="3000" min="0" step="any"></label>
+      <label>전기 방식
+        <select id="w_sys">
+          <option value="1p2">단상 2선식 220V</option>
+          <option value="3p3">3상 3선식 380V</option>
+          <option value="3p4">3상 4선식 380/220V</option>
+        </select></label>
+      <label>역률 cosθ<input type="number" id="w_pf" value="0.9" min="0.1" max="1" step="0.01"></label>
+      <label>편도 길이 L (m)<input type="number" id="w_l" value="50" min="0" step="any"></label>
+      <label>전선 절연
+        <select id="w_mat">
+          <option value="pvc">IV · PVC 70℃</option>
+          <option value="xlpe">HFIX·CV · XLPE 90℃</option>
+        </select></label>
+      <label>공사방법
+        <select id="w_method">
+          <option value="A1">A1 단열벽 속 전선관</option>
+          <option value="B1" selected>B1 전선관(단심·IV)</option>
+          <option value="B2">B2 전선관(다심 케이블)</option>
+          <option value="C">C 케이블 직접 고정</option>
+        </select></label>
+      <label>주위 온도 (℃)<input type="number" id="w_temp" value="30" min="10" max="60" step="1"></label>
+      <label>한 관(다발) 속 회로 수
+        <select id="w_group">
+          <option value="1">1회로 (1.00)</option>
+          <option value="2">2회로 (0.80)</option>
+          <option value="3">3회로 (0.70)</option>
+          <option value="4">4회로 (0.65)</option>
+          <option value="5">5회로 (0.60)</option>
+          <option value="6">6회로 (0.57)</option>
+        </select></label>
+      <label>허용 전압강하
+        <select id="w_lim">
+          <option value="3">저압 수전·조명 3%</option>
+          <option value="5">저압 수전·기타 5%</option>
+          <option value="6">고압 이상 수전·조명 6%</option>
+          <option value="8">고압 이상 수전·기타 8%</option>
+        </select></label>
+      <label>차단기 여유율 (배)<input type="number" id="w_mg" value="1.25" min="1" step="0.05"></label>
+      <label>하루 사용 시간 (h)<input type="number" id="w_hr" value="10" min="0" max="24" step="any"></label>
+      <label>검토할 전선 굵기 (mm²)
+        <select id="w_a"></select></label>
+    </div>
+    <p class="note">여유율 1.25배는 연속부하 관행값입니다. 전동기·에어컨은 기동전류와 제조사 설치설명서를 따로 보세요.</p>
+  </div>
+
+  <div class="panel">
+    <h2>결과</h2>
+    <div class="kpi">
+      <div class="big"><span>부하 전류</span><b id="w_o_i">-</b><i>A</i></div>
+      <div><span>보정 후 허용전류 (선택 굵기)</span><b id="w_o_iz">-</b><i>A</i></div>
+      <div class="big"><span>최종 권장 굵기</span><b id="w_o_a">-</b><i>mm²</i></div>
+      <div class="big"><span>권장 차단기 정격</span><b id="w_o_cb">-</b><i>A</i></div>
+      <div><span>전압강하</span><b id="w_o_e">-</b><i>V</i></div>
+      <div><span>전압강하율</span><b id="w_o_ep">-</b><i>%</i></div>
+      <div><span>전압강하 기준 최소</span><b id="w_o_amin">-</b><i>mm²</i></div>
+      <div><span>허용전류 기준 최소</span><b id="w_o_imin">-</b><i>mm²</i></div>
+      <div><span>피상전력</span><b id="w_o_va">-</b><i>kVA</i></div>
+      <div><span>월 사용 전력량(30일)</span><b id="w_o_kwh">-</b><i>kWh</i></div>
+      <div><span>월 요금 추정</span><b id="w_o_won">-</b><i>원</i></div>
+    </div>
+    <div id="w_o_judge"></div>
+    <div class="formula">I = P ÷ (V × cosθ) [단상]　I = P ÷ (√3 × V × cosθ) [3상]</div>
+    <div class="formula">Iz = 표값 × 온도보정 × 회로수보정　　IB ≤ In ≤ Iz</div>
+    <div class="formula">e = K × L × I ÷ (1000 × A)　K: 단상2선 35.6 / 3상3선 30.8 / 3상4선 17.8</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>굵기별 판정 <small>선택한 조건에서 한눈에</small></h2>
+  <div class="tbl"><table>
+    <thead><tr><th>단면적 (mm²)</th><th>표 허용전류 A</th><th>보정 허용전류 A</th><th>전압강하 %</th><th>쓸 수 있는 최대 차단기</th><th>판정</th></tr></thead>
+    <tbody id="w_o_tbl"></tbody>
+  </table></div>
+  <p class="note"><b>판정 기준.</b> ① 허용전류 ≥ 부하전류 × 여유율, ② 전압강하 ≤ 허용치, ③ 차단기 정격 ≥ 부하전류 × 여유율 이면서 ≤ 허용전류. 세 조건을 모두 만족하는 가장 가는 굵기가 권장값입니다. 표값은 KS C IEC 60364-5-52 부속서 B(동, 30℃, 1회로) 기준입니다.</p>
+</div>
+</section>
+
+<!-- ⑤ 참고 -->
+<section class="tab" id="tab-ref">
+<div class="grid">
+  <div class="panel">
+    <h2>현장·유튜브 단골 질문</h2>
+    <details class="faq" open>
+      <summary>2.5㎟에 30A 차단기를 써도 되나?</summary>
+      <p>전선 허용전류가 차단기 정격보다 크거나 같아야 합니다(KEC 212.4.1, IB ≤ In ≤ Iz). IV 2.5㎟는 전선관(B1) 단상 24A라 30A 차단기를 쓸 수 없습니다. HFIX·CV 2.5㎟는 31A로 숫자상 가능하지만, 주위 40℃(×0.91)·관내 3회로(×0.70)를 곱하면 19.8A로 떨어져 30A는 불가능합니다. 그래서 현장의 ‘2.5㎟ + 20A’가 나옵니다.</p>
+    </details>
+    <details class="faq">
+      <summary>인덕션 전용회선은 몇 ㎟에 몇 A?</summary>
+      <p>3.4kW 국산 인덕션은 3,400÷220 ≈ 15.5A → 20A 차단기 + 2.5~4㎟. 7.4kW 수입·고출력은 33.6A → 30~40A 차단기 + 4~6㎟입니다. 다른 콘센트와 회로를 공유하지 않는 단독회로가 원칙이고, 고출력은 콘센트 대신 직결이 안전합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>에어컨은 4㎟ 20A면 충분한가?</summary>
+      <p>정격 소비전력과 기동전류는 실외기 명판과 제조사 설치설명서가 기준입니다. 벽걸이 2kW급은 4㎟·20A 선에서 맞지만, 스탠드·시스템은 4㎟·20~30A에 C커브(순시 5~10In) 차단기를 쓰고 실외기 단독회로로 뺍니다. ‘4㎟니까 30A’처럼 굵기만 보고 올리면 안 됩니다.</p>
+    </details>
+    <details class="faq">
+      <summary>형광등 32W를 LED로 바꾸면 더 밝아지나?</summary>
+      <p>W가 아니라 lm으로 비교해야 합니다. LED 직관 15W는 제품에 따라 1,800lm(LEDVANCE SubstiTUBE T8)이고, 고출력형 15W는 2,400lm입니다. 32W 형광등의 광속보다 낮은 제품으로 바꾸면 조도가 떨어집니다. ① 탭의 광속 칸에 두 값을 넣으면 밝기 판정이 나옵니다.</p>
+    </details>
+    <details class="faq">
+      <summary>LED 색온도는 어떻게 고르나?</summary>
+      <p>침실 2700~3000K, 거실 3000~4000K, 주방·욕실 3500~4000K, 사무실 4000~5000K, 정밀작업 5000~6500K가 무난합니다. K가 높다고 밝은 것이 아니고, 밝기는 lm/lx로 봅니다. 한 방 안에서는 색온도를 통일하세요.</p>
+    </details>
+    <details class="faq">
+      <summary>Ra(연색성)는 얼마를 봐야 하나?</summary>
+      <p>일반은 Ra 80 이상, 식품·의류·화장·미술·시술은 Ra 90 이상을 권합니다. 같은 색온도라도 Ra가 낮으면 음식과 옷 색이 탁해 보입니다.</p>
+    </details>
+    <details class="faq">
+      <summary>LED로 바꾸면 누진세·계약전력이 줄어드나?</summary>
+      <p>주택용(호)은 사용량 구간별 누진이라 사용량이 줄면 요금이 줄지만, 기본요금은 계약전력 기준이라 등기구 교체만으로는 바뀌지 않습니다. 일반용·산업용도 기본요금은 계약전력에서 나옵니다. 계약전력 조정은 최대수요전력과 수용률을 보고 한전과 상의할 일입니다.</p>
+    </details>
+    <details class="faq">
+      <summary>LED 역률이 낮은데 문제 없나?</summary>
+      <p>가정용 요금에는 거의 영향이 없습니다. 다만 같은 회로에 LED를 많이 달면 피상전류가 커져 차단기·전선 산정에서 불리합니다. ④ 탭 역률에 제품값(예: 0.54~0.9)을 넣어 전류를 확인하세요.</p>
+    </details>
+    <details class="faq">
+      <summary>LED 직관, 기존 안정기를 떼야 하나?</summary>
+      <p>제품이 ‘안정기 직결형(AC 직결)’인지 ‘호환형(기존 안정기 사용)’인지에 따릅니다. 직결형은 안정기를 제거·바이패스해야 하고, 호환형은 남겨 둡니다. 형광등용 안정기를 그대로 두고 직결형을 끼우면 소비전력과 고장 원인이 됩니다.</p>
+    </details>
+    <details class="faq">
+      <summary>조도는 어디서 재나?</summary>
+      <p>KS A 3011은 별도 지정이 없으면 바닥 위 85cm, 앉아서 하는 작업은 40cm, 복도·옥외는 바닥면을 기준으로 합니다. ‘몇 lx’만 말하면 분쟁이 생기므로 측정 높이와 지점을 함께 적어 두세요.</p>
+    </details>
+    <details class="faq">
+      <summary>등기구 간격은 얼마가 좋나?</summary>
+      <p>다운라이트는 간격 S를 설치 높이 H의 1.5배 이하로 두는 것이 흔한 경험칙이고, 벽에서는 S/2를 띄웁니다. 정확한 값은 제조사 배광자료의 S/H와 균제도 목표로 정합니다. ③ 탭의 배치 추천이 이 조건을 같이 보여 줍니다.</p>
+    </details>
+    <details class="faq">
+      <summary>3상 4선식에서 220V는 어떻게 나오나?</summary>
+      <p>상과 중성선 사이가 220V, 상과 상 사이가 380V입니다. 3상 4선식 전압강하 계수 17.8은 대지전압 220V 기준이고, 부하전류는 선간 380V로 계산합니다.</p>
+    </details>
+    <details class="faq">
+      <summary>총 부하 kW가 계약전력인가?</summary>
+      <p>아닙니다. 계약전력은 최대수요전력과 수용률·부하율을 고려해 정하고, 한전과 협의합니다. ④ 탭의 총 부하는 선로·차단기를 고르기 위한 설계 부하입니다.</p>
+    </details>
+  </div>
+
+  <div class="panel">
+    <h2>이 계산기에 넣은 숫자의 출처</h2>
+    <ul class="refs">
+      <li>전선 허용전류(IV·HFIX/CV, A1·B1·B2·C, 2·3도체) <span>· KS C IEC 60364-5-52 부속서 B 표 B.52.2~B.52.5</span> <a href="https://excone.co.kr/%EC%A0%84%EC%84%A0-%ED%97%88%EC%9A%A9%EC%A0%84%EB%A5%98%ED%91%9C/">excone 정리표</a> <a href="https://www.ti-soft.com/en/support/help/electricaldesign/standards/iec-60364-5-52/current-carrying-capacity/table_b_52_5">TiSoft B.52.5</a></li>
+      <li>주위온도 보정(B.52.14), 관내 회로수 감소(B.52.17) <span>· 같은 부속서 B</span></li>
+      <li>과부하 보호 협조 IB ≤ In ≤ Iz, I2 ≤ 1.45Iz <span>· KEC 212.4.1</span> <a href="https://kec.kea.kr/sub_coun/faq.php?b_name=faq&amp;mode=view&amp;number=26&amp;page=1">KEC 전기상담실</a></li>
+      <li>허용 전압강하 3·5·6·8% <span>· KEC 232.3.9 (조문 원문 확인 권장)</span></li>
+      <li>전압강하 계수 35.6 / 30.8 / 17.8 <span>· 조명·전기설비학회 논문</span> <a href="https://koreascience.kr/article/JAKO201220962915726.pdf">koreascience</a></li>
+      <li>KS A 3011 조도분류 A~K, 측정 높이 <span>· 한국표준협회(2023 확인)</span> <a href="https://www.kssn.net/search/stddetail.do?itemNo=K001010147548">KSSN</a></li>
+      <li>산안규칙 제8조 조도 <span>· KOSHA GUIDE G-121-2015 표 4.1</span> <a href="https://portal.kosha.or.kr/openapi/v1/file/down/FL00015883608/3">KOSHA</a></li>
+      <li>공간별 권장 조도·색온도 <span>· KS A 3011 시설별 표와 업종별 설계 예시</span> <a href="https://ddokddak.im/guide/lighting-color-temp">똑딱 가이드</a> <a href="https://m.devfoil.com/moon/calculators/lighting-mood.php">문고리닷컴</a></li>
+      <li>제품 스펙(필립스·LEDVANCE·삼성·이케아·번개표) <span>· 각 제조사 데이터시트</span> <a href="https://www.signify.com/global/prof/led-lamps-and-tubes/led-bulbs/philips-essential-led-bulbs/929002306417_EU/product">Signify</a> <a href="https://www.ledvance.com/en/gtin/4099854039140">LEDVANCE</a> <a href="http://www.fhubis.co.kr/samsung/led-lights/all-led-lights/features.html">삼성 LED 카탈로그</a> <a href="https://www.ikea.com/gb/en/p/solhetta-led-bulb-e27-806-lumen-dimmable-globe-opal-white-00583941/">IKEA</a></li>
+      <li>LED전구 광효율 80~131 lm/W, 최대 39% 절감 <span>· 한국소비자원 시험</span> <a href="https://www.korea.kr/news/policyNewsView.do?newsId=156529051">정책브리핑</a></li>
+      <li>요금 단가(일반용 갑Ⅰ, 주택용) <span>· 2025.4.1 시행 요금표 예시. 수시 변경</span> <a href="https://data.cmpi.or.kr/program/board/2025.04.01%20%EC%8B%9C%ED%96%89.pdf">물가자료 PDF</a> <a href="https://fincalc.kr/electricity/table/">fincalc</a></li>
+    </ul>
+    <p class="note">요금 단가는 수시로 바뀝니다. 견적·제출용이면 한전ON 요금표나 실제 고지서 단가로 바꿔 넣으세요.</p>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>함께 쓰는 프로그램 비교</h2>
+    <div class="tbl txt"><table>
+      <thead><tr><th>도구</th><th>강점 / 이 계산기와 다른 점</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://www.enpvi.com/">전기인넘버원(KEC)</a></td><td>변압기·수전설비·콘덴서·케이블·차단기·조명계획·한전 계약전력까지 다룹니다. 다만 앱 설치·회원 흐름이고 항목이 많아 현장에서 빠르게 보기 어렵습니다.</td></tr>
+        <tr><td><a href="https://youtil.kr/tools/interior/wire">유틸 전선 굵기</a></td><td>IB≤In≤Iz·전압강하·EV 충전기. 조명·절감·브랜드 비교는 없습니다.</td></tr>
+        <tr><td><a href="https://tools.devcomma.com/calculators/voltage-drop">전압강하 계산기</a></td><td>전압강하·전선 굵기 단독 계산. 허용전류·차단기 협조를 따로 봐야 합니다.</td></tr>
+        <tr><td>DIALux evo / Relux</td><td>IES 배광으로 점별 조도·균제도·눈부심까지. 무료지만 학습과 도면 준비가 필요합니다.</td></tr>
+        <tr><td>한전ON 요금 계산기</td><td>계약종별 실제 청구액. 절감액 비교·배선 계산은 없습니다.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">이 계산기의 자리: <b>설치 없이 한 장에서</b> 절감액 → 제품 비교 → 조도·배치 → 허용전류·차단기까지 이어서 판정하고, 결과를 그대로 견적 설명에 쓰는 용도입니다. 최종 설계·감리는 위 전문 도구와 전기안전관리자 확인을 거치세요.</p>
+  </div>
+  <div class="panel">
+    <h2>유튜브 (참고 영상)</h2>
+    <ul class="refs">
+      <li><a href="https://www.youtube.com/watch?v=jAZToO80K54">안전하게 전선 굵기 선정하는 방법</a> <span>· 부하전류·차단기·허용전류 관계</span></li>
+      <li><a href="https://www.youtube.com/watch?v=52o2rqpHnLg">전압강하계산 어떻게 할까? (VIZ전기채널)</a> <span>· 계산식 유도</span></li>
+      <li><a href="https://www.youtube.com/watch?v=Fy9BGMbnM6k">떨어지는 전압의 계산을 가능하게 하는 전압강하식</a></li>
+      <li><a href="https://www.youtube.com/watch?v=9ypdFOPrODo">단상부하전류에 따른 차단기 선정 및 전선의 허용전류</a></li>
+      <li><a href="https://www.youtube.com/watch?v=zs7pvqZwm98">배선차단기 고르는 방법</a> <span>· 히터+조명 부하 가산</span></li>
+      <li><a href="https://www.youtube.com/watch?v=157awfADvJI">평균 조도 계산 (광속법)</a> <span>· 기출 유형</span></li>
+      <li><a href="https://www.youtube.com/watch?v=36aXTUnepYE">조명 기본 01 광속 광도 조도 휘도</a></li>
+      <li><a href="https://www.youtube.com/watch?v=4FDBR3PdLoE">리룩스 조명 시뮬레이션</a> <span>· 등기구 수량·에이밍</span></li>
+    </ul>
+    <p class="note">영상 자막을 가져오지 못해 내용을 계산기에 반영하지는 않았습니다. 제목·설명 기준 목록입니다.</p>
+  </div>
+</div>
+</section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var v=function(id){var el=$(id);if(!el)return NaN;var n=parseFloat(el.value);return isFinite(n)?n:NaN};
+var f0=function(n){return isFinite(n)?Math.round(n).toLocaleString('ko-KR'):'-'};
+var f1=function(n,d){return isFinite(n)?Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d}):'-'};
+var set=function(id,t){var el=$(id);if(el)el.textContent=t};
+var clamp=function(n,a,b){return Math.min(b,Math.max(a,n))};
+
+/* ---------- 탭 ---------- */
+var tabs=[].slice.call(document.querySelectorAll('nav button'));
+tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
+function show(t){
+  tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.t===t?'true':'false')});
+  [].slice.call(document.querySelectorAll('section.tab')).forEach(function(s){s.classList.toggle('on',s.id==='tab-'+t)});
+}
+
+/* ---------- ① 요금 ---------- */
+var TAR=[
+ ['일반용(갑)Ⅰ 저압 · 겨울(11~2월)',119.0],
+ ['일반용(갑)Ⅰ 저압 · 봄가을',91.9],
+ ['일반용(갑)Ⅰ 저압 · 여름(6~8월)',132.4],
+ ['주택용 저압 · 1구간',120.0],
+ ['주택용 저압 · 2구간',214.6],
+ ['주택용 저압 · 3구간',307.3],
+ ['산업용(갑)Ⅰ 저압 · 겨울 (2024.1 표)',106.0],
+ ['산업용(갑)Ⅰ 저압 · 봄가을 (2024.1 표)',85.9],
+ ['산업용(갑)Ⅰ 저압 · 여름 (2024.1 표)',107.7],
+ ['직접 입력',null]
+];
+TAR.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];$('s_tariff').appendChild(o)});
+$('s_tariff').addEventListener('change',function(){var r=TAR[this.value][1];if(r!==null)$('s_rate').value=r;calc()});
+$('s_rate').addEventListener('input',function(){$('s_tariff').value=TAR.length-1});
+
+function unitPrice(){
+  var base=(v('s_rate')||0)+(v('s_clim')||0)+(v('s_fuel')||0);
+  return base*(1+((v('s_vat')||0)+(v('s_fund')||0))/100);
+}
+
+var SPRE=[
+ ['형광등 32W+안정기 → LED 직관 20W',40,20],
+ ['형광등 36W·FPL+안정기 → LED 22W',45,22],
+ ['메탈할라이드 250W+안정기 → LED 투광 150W',275,150],
+ ['메탈할라이드 400W+안정기 → LED 투광 200W',440,200],
+ ['백열 60W → LED 8W',60,8],
+ ['할로겐 50W → LED 7W',50,7],
+ ['노후 LED 20W → 고효율 12W',20,12]
+];
+(function(){
+  var box=$('s_presets');
+  SPRE.forEach(function(p){
+    var b=document.createElement('button');
+    b.type='button';b.className='btn';b.textContent=p[0];
+    b.addEventListener('click',function(){$('s_oldW').value=p[1];$('s_newW').value=p[2];calc()});
+    box.appendChild(b);
+  });
+})();
+
+function calcSave(){
+  var oW=v('s_oldW'),nW=v('s_newW'),q=v('s_qty')||0,
+      h=(v('s_hr')||0)*(v('s_day')||0),u=unitPrice();
+  if(!isFinite(oW))oW=0; if(!isFinite(nW))nW=0;
+  var ok=oW*q*h/1000,nk=nW*q*h/1000,dk=ok-nk;
+  set('s_o_kwh',f1(dk,1));
+  set('s_o_pct',ok>0?f1(dk/ok*100,1):'-');
+  set('s_o_won',f0(dk*u)); set('s_o_mon',f0(dk*u/12));
+  set('s_o_old',f0(ok*u)); set('s_o_new',f0(nk*u)); set('s_o_unit',f1(u,1));
+  var cost=(v('s_cost')||0)*q,sv=dk*u;
+  set('s_o_pay',(sv>0&&cost>0)?f1(cost/sv,1):'-');
+
+  var oL=v('s_oldLm'),nL=v('s_newLm'),box=$('s_o_light');
+  box.innerHTML='';
+  if(oL>0&&nL>0){
+    var r=nL/oL*100,good=r>=95;
+    var p=document.createElement('p');p.className='note';
+    var s=document.createElement('span');s.className='pill '+(good?'ok':'ng');
+    s.textContent=good?'밝기 유지':'밝기 감소';
+    p.appendChild(s);
+    p.appendChild(document.createTextNode(' 교체 후 광속은 기존의 '+f1(r,0)+'%입니다. 광효율은 기존 '+f1(oL/oW,1)+' → 교체 '+f1(nL/nW,1)+' lm/W. '+(good?'':'같은 조도를 내려면 수량을 약 '+f1(oL/nL,2)+'배로 늘려야 하고, 그만큼 절감액이 줄어듭니다.')));
+    box.appendChild(p);
+  }
+}
+
+/* ---------- ② 브랜드 ---------- */
+var M_DEFAULT=[
+ {n:'필립스 에센셜 LEDBulb 8W',t:'전구 A60',w:8,lm:806,k:2700,ra:80,p:0},
+ {n:'필립스 코어프로 LEDBulb 8W',t:'전구 A60',w:8,lm:806,k:3000,ra:80,p:0},
+ {n:'이케아 SOLHETTA 5W',t:'전구 A60',w:5,lm:806,k:2700,ra:90,p:0},
+ {n:'번개표 LED 벌브 8W',t:'전구 A60',w:8,lm:'',k:6500,ra:'',p:0},
+ {n:'LEDVANCE T8 15W',t:'직관 1200mm',w:15,lm:1800,k:4000,ra:80,p:0},
+ {n:'LEDVANCE T8 UO 15W',t:'직관 1200mm',w:15,lm:2400,k:4000,ra:83,p:0},
+ {n:'삼성 다운라이트 10W',t:'다운라이트',w:10,lm:950,k:4000,ra:80,p:0},
+ {n:'삼성 다운라이트 15W',t:'다운라이트',w:15,lm:1534,k:5000,ra:80,p:0},
+ {n:'삼성 평판 40W',t:'평판 600×600',w:40,lm:4000,k:5700,ra:80,p:0}
+];
+var MROWS=JSON.parse(JSON.stringify(M_DEFAULT));
+
+function cellInput(tr,type,val,label,onch,ph){
+  var td=document.createElement('td'),inp=document.createElement('input');
+  inp.type=type;inp.value=val;inp.setAttribute('aria-label',label);
+  if(ph)inp.placeholder=ph;
+  if(type==='number'){inp.min=0;inp.step='any'}
+  inp.addEventListener('input',function(){
+    onch(type==='number'?(parseFloat(inp.value)||0):inp.value);
+    calcMaker();
+  });
+  td.appendChild(inp);tr.appendChild(td);
+}
+function drawMaker(){
+  var tb=$('m_body');tb.innerHTML='';
+  MROWS.forEach(function(r,i){
+    var tr=document.createElement('tr');
+    cellInput(tr,'text',r.n,'제품명',function(x){r.n=x});
+    cellInput(tr,'text',r.t,'종류',function(x){r.t=x});
+    cellInput(tr,'number',r.w,'소비전력 W',function(x){r.w=x});
+    cellInput(tr,'number',r.lm,'광속 lm',function(x){r.lm=x},'미표기');
+    cellInput(tr,'number',r.k,'색온도 K',function(x){r.k=x});
+    cellInput(tr,'number',r.ra,'연색성 Ra',function(x){r.ra=x},'미표기');
+    cellInput(tr,'number',r.p,'단가 원',function(x){r.p=x});
+    for(var k=0;k<5;k++){var td=document.createElement('td');td.className='num';tr.appendChild(td)}
+    var td=document.createElement('td'),b=document.createElement('button');
+    b.type='button';b.className='btn';b.textContent='삭제';
+    b.addEventListener('click',function(){MROWS.splice(i,1);drawMaker();save()});
+    td.appendChild(b);tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  calcMaker();
+}
+function calcMaker(){
+  var tg=v('m_target')||0,q=v('s_qty')||0,h=(v('s_hr')||0)*(v('s_day')||0),u=unitPrice();
+  var eff=MROWS.map(function(r){return (r.w>0&&r.lm>0)?r.lm/r.w:NaN});
+  var valid=eff.filter(isFinite);
+  var best=valid.length?Math.max.apply(null,valid):NaN;
+  var trs=$('m_body').children;
+  MROWS.forEach(function(r,i){
+    var e=eff[i],w=isFinite(e)&&e>0?tg/e:NaN,
+        won=isFinite(w)?w*q*h/1000*u:NaN,
+        first=isFinite(won)?won+(r.p||0)*q:NaN;
+    var c=trs[i].children,o=7;
+    c[o].textContent=(r.lm>0&&r.w>0)?f1(e,1):'확인 필요';
+    c[o+1].textContent=isFinite(w)?f1(w,1):'-';
+    c[o+2].textContent=f0(won);
+    c[o+3].textContent=f0(first);
+    c[o+4].textContent=isFinite(e)?(e>=best-1e-9?'최고':'+'+f1((best/e-1)*100,0)+'% 전력'):'-';
+    trs[i].className=(isFinite(e)&&e>=best-1e-9)?'best':'';
+  });
+}
+$('m_add').addEventListener('click',function(){MROWS.push({n:'',t:'',w:0,lm:0,k:4000,ra:80,p:0});drawMaker();save()});
+$('m_reset').addEventListener('click',function(){MROWS=JSON.parse(JSON.stringify(M_DEFAULT));drawMaker();save()});
+
+/* ---------- ③ 조도 ---------- */
+var SPACES=[
+ ['거실',200,'3000~4000',80,0.55,0.80],
+ ['침실',100,'2700~3000',80,0.50,0.80],
+ ['주방(전반)',300,'4000',85,0.55,0.80],
+ ['주방 조리대(국부)',500,'4000',90,0.55,0.80],
+ ['서재·공부방',500,'4000~5000',80,0.55,0.80],
+ ['욕실',200,'3500~4000',80,0.50,0.75],
+ ['사무실(VDT)',500,'4000~5000',80,0.60,0.80],
+ ['회의실',400,'3500~4000',80,0.60,0.80],
+ ['매장(일반)',300,'3000~4000',80,0.60,0.80],
+ ['매장(진열 중점)',750,'3500~4000',90,0.60,0.80],
+ ['식당(객석)',200,'2700~3000',90,0.55,0.80],
+ ['창고',150,'4000',80,0.45,0.65],
+ ['공장(일반 조립)',300,'4000~5000',80,0.50,0.70],
+ ['공장(정밀)',750,'5000~6500',80,0.55,0.70],
+ ['주차장(실내)',100,'4000',80,0.45,0.60],
+ ['복도·계단',100,'3000~4000',80,0.45,0.70]
+];
+(function(){
+  var sel=$('l_space');
+  var o0=document.createElement('option');o0.value='';o0.textContent='직접 입력';sel.appendChild(o0);
+  SPACES.forEach(function(s,i){
+    var o=document.createElement('option');o.value=i;
+    o.textContent=s[0]+' · '+s[1]+' lx · '+s[2]+'K';
+    sel.appendChild(o);
+  });
+})();
+$('l_space').addEventListener('change',function(){
+  var i=this.value;if(i==='')return;
+  var s=SPACES[+i];
+  $('l_e').value=s[1];
+  set('l_o_cct',s[2]+'K · Ra '+s[3]+' 이상');
+  calc();
+});
+$('l_um').addEventListener('click',function(){
+  var i=$('l_space').value;if(i===''){return}
+  var s=SPACES[+i];$('l_u').value=s[4];$('l_m').value=s[5];calc();
+});
+
+function layout(N,X,Y){
+  var best=null;
+  if(!(N>0)||!(X>0)||!(Y>0))return null;
+  for(var a=1;a<=N;a++){
+    var b=Math.ceil(N/a);
+    var sx=X/a,sy=Y/b;
+    var ratio=Math.max(sx,sy)/Math.min(sx,sy);
+    var extras=a*b-N;
+    var score=ratio*100+extras*0.6;
+    if(!best||score<best.score)best={a:a,b:b,sx:sx,sy:sy,ratio:ratio,extras:extras,score:score};
+  }
+  return best;
+}
+
+function calcLux(){
+  var x=v('l_x'),y=v('l_y'),h=v('l_h'),F=v('l_f'),W=v('l_w'),
+      N=v('l_n'),U=v('l_u'),M=v('l_m'),E=v('l_e');
+  var A=x*y;
+  var valid=(A>0&&F>0&&U>0&&M>0);
+  var e=valid?F*N*U*M/A:NaN;
+  var n=valid?Math.ceil(E*A/(F*U*M)-1e-9):NaN;
+  var K=(x>0&&y>0&&h>0)?A/(h*(x+y)):NaN;
+  set('l_o_e',f0(e));set('l_o_n',isFinite(n)?f0(n):'-');set('l_o_k',f1(K,2));
+  set('l_o_a',f1(A,1));set('l_o_p',f0(N*W));
+  set('l_o_p2',isFinite(n)?f0(n*W):'-');
+  set('l_o_d',A>0?f1(N*W/A,1):'-');
+
+  var box=$('l_o_judge');box.innerHTML='';
+  if(isFinite(e)&&E>0){
+    var ok=e>=E,p=document.createElement('p');p.className='note';
+    var s=document.createElement('span');s.className='pill '+(ok?'ok':'ng');
+    s.textContent=ok?'목표 충족':'목표 미달';
+    p.appendChild(s);
+    p.appendChild(document.createTextNode(' 목표 '+f0(E)+' lx 대비 '+f1(e/E*100,0)+'%.'+(ok?'':' '+f0(Math.max(0,n-N))+'개가 더 필요합니다.')));
+    box.appendChild(p);
+  }
+  var needW=n*W;
+
+  /* 배치 */
+  var useN=isFinite(n)&&n>0?n:(N||0);
+  var L=layout(useN,x,y);
+  if(L&&useN<=400){
+    var s2=Math.max(L.sx,L.sy)/h;
+    set('l_o_layout','X방향 '+L.a+'열 × Y방향 '+L.b+'행 = '+(L.a*L.b)+'개 자리 · 간격 '+f1(L.sx,2)+'m × '+f1(L.sy,2)+'m · 벽에서 '+f1(L.sx/2,2)+'m / '+f1(L.sy/2,2)+'m · S/H '+f1(s2,2)+(s2>1.5?' (1.5 초과: 간격이 넓어 균제도 저하 우려)':' (1.5 이하)'));
+    var g=$('l_o_grid');g.innerHTML='';g.style.gridTemplateColumns='repeat('+L.a+',minmax(0,1fr))';
+    var total=L.a*L.b;
+    if(total<=120){
+      for(var i=0;i<total;i++){var d=document.createElement('i');if(i<Math.round(useN))d.className='on';g.appendChild(d)}
+    }
+  }else{
+    set('l_o_layout','실 크기와 수량을 입력하면 배치를 추천합니다.');
+      $('l_o_grid').innerHTML='';
+  }
+
+  /* 점광원 */
+  var I=v('p_i'),ph=v('p_h'),pd=v('p_d');
+  if(ph>0){
+    var cos=ph/Math.sqrt(ph*ph+pd*pd);
+    set('p_o_e',f1(I*cos*cos*cos/(ph*ph),1));
+    set('p_o_e0',f1(I/(ph*ph),1));
+  }else{set('p_o_e','-');set('p_o_e0','-')}
+}
+$('l_send').addEventListener('click',function(){
+  var A=v('l_x')*v('l_y'),F=v('l_f'),U=v('l_u'),M=v('l_m'),E=v('l_e');
+  var n=Math.ceil(E*A/(F*U*M)-1e-9),W=v('l_w');
+  if(isFinite(n)&&isFinite(W)){$('w_p').value=Math.round(n*W);calc();show('power')}
+});
+
+/* ---------- ④ 전력 ---------- */
+var SIZES=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+var CBS=[15,20,25,30,40,50,60,75,100,125,150,175,200,225,250,300,350,400];
+
+/* KS C IEC 60364-5-52 부속서 B, 동도체, 30℃, 1회로. [2도체, 3도체] */
+var KEC={
+  pvc:{
+    A1:[[14.5,13.5],[19.5,18],[26,24],[34,31],[46,42],[61,56],[80,73],[99,89],[119,108],[151,136],[182,164],[210,188],[240,216],[273,245],[321,286]],
+    B1:[[17.5,15.5],[24,21],[32,28],[41,36],[57,50],[76,68],[101,89],[125,110],[151,134],[192,171],[232,207],[269,239],[300,262],[341,296],[400,346]],
+    B2:[[16.5,15],[23,20],[30,27],[38,34],[52,46],[69,62],[90,80],[111,99],[133,118],[168,149],[201,179],[232,206],[258,225],[294,255],[344,297]],
+    C:[[19.5,17.5],[27,24],[36,32],[46,41],[63,57],[85,76],[112,96],[138,119],[168,144],[213,184],[258,223],[299,259],[344,299],[392,341],[461,403]]
+  },
+  xlpe:{
+    A1:[[19,17],[26,23],[35,31],[45,40],[61,54],[81,73],[106,95],[131,117],[158,141],[200,179],[241,216],[278,249],[318,285],[362,324],[424,380]],
+    B1:[[23,20],[31,28],[42,37],[54,48],[75,66],[100,88],[133,117],[164,144],[198,175],[253,222],[306,269],[354,312],[393,342],[449,384],[528,450]],
+    B2:[[22,19.5],[30,26],[40,35],[51,44],[69,60],[91,80],[119,105],[146,128],[175,154],[221,194],[265,233],[305,268],[334,300],[384,340],[459,398]],
+    C:[[24,22],[33,30],[45,40],[58,52],[80,71],[107,96],[138,119],[171,147],[209,179],[269,229],[328,278],[382,322],[441,371],[506,424],[599,500]]
+  }
+};
+var TEMPS=[10,15,20,25,30,35,40,45,50,55,60];
+var TF={
+  pvc:[1.22,1.17,1.12,1.06,1.00,0.94,0.87,0.79,0.71,0.61,0.50],
+  xlpe:[1.15,1.12,1.08,1.04,1.00,0.96,0.91,0.87,0.82,0.76,0.71]
+};
+var GROUPF={1:1.00,2:0.80,3:0.70,4:0.65,5:0.60,6:0.57};
+
+SIZES.forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;$('w_a').appendChild(o)});
+$('w_a').value='4';
+
+function tempFactor(mat,t){
+  var tab=TF[mat]||TF.pvc;
+  if(!isFinite(t))t=30;
+  t=clamp(t,10,60);
+  for(var i=0;i<TEMPS.length-1;i++){
+    if(t<=TEMPS[i+1]){
+      var a=TEMPS[i],b=TEMPS[i+1],va=tab[i],vb=tab[i+1];
+      return va+(vb-va)*(t-a)/(b-a);
+    }
+  }
+  return tab[tab.length-1];
+}
+function baseAmp(mat,method,cond,size){
+  var idx=SIZES.indexOf(Number(size));
+  if(idx<0)return NaN;
+  var row=KEC[mat][method]&&KEC[mat][method][idx];
+  return row?row[cond===2?0:1]:NaN;
+}
+function maxBreaker(iz){
+  var m=NaN;
+  CBS.forEach(function(c){if(c<=iz+1e-9)m=c});
+  return m;
+}
+
+/* 부하 표 */
+var LROWS=[
+ {n:'조명(LED 다운라이트 10W)',w:10,q:20,pf:1,d:100},
+ {n:'일반 콘센트',w:1000,q:1,pf:0.9,d:60},
+ {n:'에어컨(스탠드)',w:2000,q:1,pf:0.9,d:100}
+];
+var LPRES=[
+ ['조명(LED 다운라이트 10W)',10,1,1,100],
+ ['조명(평판 40W)',40,1,1,100],
+ ['일반 콘센트',1000,1,0.9,60],
+ ['에어컨(벽걸이)',700,1,0.9,100],
+ ['에어컨(스탠드)',2000,1,0.9,100],
+ ['인덕션(3.4kW)',3400,1,1,100],
+ ['전기온수기(3kW)',3000,1,1,100],
+ ['전열기(2kW)',2000,1,1,80]
+];
+(function(){
+  var sel=$('wl_preset');
+  LPRES.forEach(function(p,i){
+    var o=document.createElement('option');o.value=i;o.textContent=p[0]+' '+p[1]+'W';sel.appendChild(o);
+  });
+})();
+
+function drawLoads(){
+  var tb=$('wl_body');tb.innerHTML='';
+  LROWS.forEach(function(r,i){
+    var tr=document.createElement('tr');
+    cellInput(tr,'text',r.n,'부하 이름',function(x){r.n=x});
+    cellInput(tr,'number',r.w,'소비전력',function(x){r.w=x;applyLoads()});
+    cellInput(tr,'number',r.q,'수량',function(x){r.q=x;applyLoads()});
+    cellInput(tr,'number',r.pf,'역률',function(x){r.pf=x;applyLoads()});
+    cellInput(tr,'number',r.d,'사용률',function(x){r.d=x;applyLoads()});
+    var td=document.createElement('td');td.className='num';tr.appendChild(td);
+    var td2=document.createElement('td'),b=document.createElement('button');
+    b.type='button';b.className='btn';b.textContent='삭제';
+    b.addEventListener('click',function(){LROWS.splice(i,1);drawLoads();applyLoads();calc();save()});
+    td2.appendChild(b);tr.appendChild(td2);
+    tb.appendChild(tr);
+  });
+  updateLoadCells();
+}
+function loadMath(){
+  var P=0,VA=0;
+  LROWS.forEach(function(r){
+    var p=(r.w||0)*(r.q||0)*((isFinite(r.d)?r.d:100)/100);
+    var pf=r.pf>0?r.pf:1;
+    P+=p; VA+=p/pf;
+  });
+  return {P:P,VA:VA,pf:VA>0?P/VA:NaN};
+}
+function updateLoadCells(){
+  var trs=$('wl_body').children;
+  LROWS.forEach(function(r,i){
+    var p=(r.w||0)*(r.q||0)*((isFinite(r.d)?r.d:100)/100);
+    var pf=r.pf>0?r.pf:1;
+    trs[i].children[5].textContent=f1(p/(220*pf),1);
+  });
+  var m=loadMath();
+  set('wl_sum','합계 '+f0(m.P)+' W · 피상 '+f0(m.VA)+' VA · 종합역률 '+f1(m.pf,2)+' — 총 부하 칸에 반영됩니다.');
+}
+function applyLoads(){
+  var m=loadMath();
+  $('w_p').value=Math.round(m.P);
+  if(isFinite(m.pf))$('w_pf').value=Math.round(m.pf*100)/100;
+  updateLoadCells();
+  calcPower();
+}
+$('wl_add').addEventListener('click',function(){
+  var p=LPRES[+$('wl_preset').value];
+  LROWS.push({n:p[0],w:p[1],q:p[2],pf:p[3],d:p[4]});
+  drawLoads();applyLoads();calc();save();
+});
+$('wl_blank').addEventListener('click',function(){
+  LROWS.push({n:'',w:0,q:1,pf:1,d:100});
+  drawLoads();applyLoads();calc();save();
+});
+
+/* 배선 계산 */
+function calcPower(){
+  var P=v('w_p')||0,sys=$('w_sys').value,pf=v('w_pf')||1,L=v('w_l')||0,
+      mat=$('w_mat').value,method=$('w_method').value,
+      temp=v('w_temp'),grp=+$('w_group').value,
+      mg=v('w_mg')||1.25,lim=+$('w_lim').value,
+      Asel=Number($('w_a').value);
+
+  var Vb,K,I;
+  if(sys==='1p2'){Vb=220;K=35.6;I=P/(220*pf)}
+  else if(sys==='3p3'){Vb=380;K=30.8;I=P/(Math.sqrt(3)*380*pf)}
+  else{Vb=220;K=17.8;I=P/(Math.sqrt(3)*380*pf)}
+  var cond=(sys==='1p2')?2:3;
+  var Ib=I*mg,kt=tempFactor(mat,temp),kg=GROUPF[grp]||1;
+
+  function dropPct(size){return K*L*I/(1000*size)/Vb*100}
+
+  var rows=[],recA=NaN,recIz=NaN;
+  SIZES.forEach(function(s){
+    var base=baseAmp(mat,method,cond,s);
+    var iz=base*kt*kg;
+    var dp=dropPct(s);
+    var ok=(iz>=Ib-1e-9)&&(dp<=lim+1e-9);
+    if(ok&&!isFinite(recA)){recA=s;recIz=iz}
+    rows.push({s:s,base:base,iz:iz,dp:dp,ok:ok,maxCb:maxBreaker(iz)});
+  });
+
+  var amin=NaN,imin=NaN;
+  rows.forEach(function(r){
+    if(!isFinite(imin)&&r.iz>=Ib-1e-9)imin=r.s;
+    if(!isFinite(amin)&&r.dp<=lim+1e-9)amin=r.s;
+  });
+
+  var selBase=baseAmp(mat,method,cond,Asel),selIz=selBase*kt*kg,selDp=dropPct(Asel);
+  var cb=NaN;
+  if(isFinite(recA)){
+    CBS.forEach(function(c){if(c>=Ib-1e-9&&c<=recIz+1e-9)if(!isFinite(cb)||c<cb)cb=c});
+  }
+
+  set('w_o_i',f1(I,1));
+  set('w_o_iz',f1(selIz,1));
+  set('w_o_a',isFinite(recA)?String(recA):'240 초과');
+  set('w_o_cb',isFinite(cb)?String(cb):'-');
+  set('w_o_e',f1(K*L*I/(1000*Asel),2));
+  set('w_o_ep',f1(selDp,2));
+  set('w_o_amin',isFinite(amin)?String(amin):'240 초과');
+  set('w_o_imin',isFinite(imin)?String(imin):'240 초과');
+  set('w_o_va',f1(P/pf/1000,2));
+  var kwh=P/1000*(v('w_hr')||0)*30;
+  set('w_o_kwh',f0(kwh));
+  set('w_o_won',f0(kwh*unitPrice()));
+
+  var box=$('w_o_judge');box.innerHTML='';
+  var p=document.createElement('p');p.className='note';
+  var fit=selIz>=Ib-1e-9&&selDp<=lim+1e-9;
+  var s=document.createElement('span');s.className='pill '+(fit?'ok':'ng');
+  s.textContent=fit?'선택 굵기 조건 충족':'선택 굵기 조건 미충족';
+  p.appendChild(s);
+  p.appendChild(document.createTextNode(' '+Asel+'㎟: 보정 허용전류 '+f1(selIz,1)+'A(표 '+f1(selBase,1)+'A × 온도 '+f1(kt,2)+' × 회로수 '+kg.toFixed(2)+'), 부하전류×'+f1(mg,2)+' = '+f1(Ib,1)+'A, 전압강하 '+f1(selDp,2)+'% (허용 '+lim+'%).'+(fit?'':' 권장은 '+String(recA)+'㎟입니다.')));
+  box.appendChild(p);
+
+  var tb=$('w_o_tbl');tb.innerHTML='';
+  rows.forEach(function(r){
+    var tr=document.createElement('tr');
+    if(r.s===recA)tr.className='best';
+    else if(r.ok)tr.className='pick';
+    else tr.className='dim';
+    if(r.s===Asel)tr.className+=' pick';
+    [String(r.s),f1(r.base,1),f1(r.iz,1),f1(r.dp,2),isFinite(r.maxCb)?String(r.maxCb):'-',r.ok?'충족':'미달'].forEach(function(txt,ix){
+      var td=document.createElement('td');
+      if(ix>0)td.className='num';
+      td.textContent=txt;tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------- 저장 ---------- */
+var KEY='bogeum-elec-calc-v2';
+function save(){
+  try{
+    var o={rows:MROWS,loads:LROWS};
+    [].slice.call(document.querySelectorAll('.wrap input[id],.wrap select[id]')).forEach(function(el){
+      o[el.id]=el.value;
+    });
+    localStorage.setItem(KEY,JSON.stringify(o));
+  }catch(e){}
+}
+function load(){
+  try{
+    var o=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!o)return;
+    if(Array.isArray(o.rows)&&o.rows.length)MROWS=o.rows;
+    if(Array.isArray(o.loads)&&o.loads.length)LROWS=o.loads;
+    Object.keys(o).forEach(function(k){
+      if(k==='rows'||k==='loads')return;
+      var el=$(k);
+      if(el&&(el.tagName==='INPUT'||el.tagName==='SELECT'))el.value=o[k];
+    });
+  }catch(e){}
+}
+
+function calc(){calcSave();calcMaker();calcLux();calcPower();save()}
+
+drawLoads();
+applyLoads();
+load();
+drawMaker();
+document.querySelector('.wrap').addEventListener('input',function(e){
+  if(e.target.closest&&e.target.closest('#wl_body,#m_body'))return;
+  calc();
+});
+document.querySelector('.wrap').addEventListener('change',function(e){
+  if(e.target.closest&&e.target.closest('#wl_body,#m_body'))return;
+  calc();
+});
+calc();
+})();
+</script>
+</body>
+</html>
