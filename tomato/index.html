@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토마토 영어 회화</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 밝고 다정한 게임, 그러나 매일 쓰는 도구처럼 단정하게
+   IDEA: 텃밭 상자 - 10분 집중할 때마다 토마토가 하나씩 익어 상자에 담긴다
+   PICTURE: 큰 토마토 타이머(익어가는 색) + 상자에 쌓이는 토마토 줄
+   COLOUR and TYPE: 토마토 빨강 주색, 잎 초록 보조, 햇살 노랑 강조 / Do Hyeon 제목 + Noto Sans KR 본문
+   LAYOUT: 상단 타이머 무대, 아래 탭(루틴·카드·회화·자료·기록), 600px 이하 한 줄 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1412);--soft:light-dark(#fff1ec,#2a1d1a);--ink:light-dark(#2a1512,#fbeee9);--mut:light-dark(#7a5a53,#c9aaa2);--red:#e8402a;--red2:light-dark(#c22f1c,#ff6a52);--leaf:light-dark(#2f8f46,#5cc477);--sun:#ffc531;--line:light-dark(#f1d6ce,#3d2b27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,44px)}h2{font-size:28px;margin-bottom:12px}h3{font-size:21px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--red);color:#fff;padding:22px 0 26px}
+header p{margin:4px 0 0;opacity:.92}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:18px}
+.timer{position:relative;aspect-ratio:1;max-width:300px;width:100%;justify-self:center}
+.timer svg{width:100%;height:100%;display:block}
+.timer .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;pointer-events:none}
+.timer .t b{font:400 clamp(44px,10vw,64px)/1 "Do Hyeon";display:block}
+.timer .t span{font-size:14px;opacity:.9}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pri{background:var(--sun);color:#2a1512}.leafb{background:var(--leaf);color:#fff}.ghost{background:transparent;border:2px solid currentColor}
+header .ghost{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.16);border-radius:14px;padding:12px}
+.stat b{font:400 30px/1 "Do Hyeon";display:block}.stat span{font-size:13px}
+.crate{margin-top:12px;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px;min-height:52px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.crate small{font-size:13px;opacity:.9;width:100%}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{background:none;border-radius:0;border-bottom:3px solid transparent;padding:0 14px;flex:none;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--red2);border-color:var(--red)}
+section{display:none;padding:26px 0 48px}section.on{display:block}
+.card{background:var(--soft);border-radius:18px;padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.step .n{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-content:center;font:400 20px "Do Hyeon"}
+.step.done .n{background:var(--leaf)}.step p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.flash{min-height:190px;display:grid;place-content:center;text-align:center;gap:8px;cursor:pointer}
+.flash .en{font-size:clamp(22px,4.5vw,30px);font-weight:700}.flash .ko{font-size:18px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
+.boxes div{background:var(--soft);border-radius:10px;padding:8px;text-align:center;font-size:13px}.boxes b{display:block;font:400 22px "Do Hyeon"}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:180px}
+.bubble{max-width:86%;padding:12px 14px;border-radius:16px;margin:8px 0}
+.bubble.a{background:var(--soft)}.bubble.b{background:var(--leaf);color:#fff;margin-left:auto}
+.bubble small{display:block;opacity:.8;font-size:13px}
+.fb{font-weight:700;margin-top:8px}.ok{color:var(--leaf)}.no{color:var(--red2)}
+.wall{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.wall i{aspect-ratio:1;border-radius:4px;background:var(--line)}
+.wall i[data-v="1"]{background:#f7a493}.wall i[data-v="2"]{background:#ef6c55}.wall i[data-v="3"]{background:var(--red)}
+.league{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.league div{padding:10px 4px;border-radius:12px;text-align:center;background:var(--soft);font-size:13px}
+.league div.me{background:var(--red);color:#fff}
+.note{font-size:13px;color:var(--mut)}
+pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;font-size:14px;overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:600px){.stage,.grid2{grid-template-columns:1fr}.timer{max-width:230px}.step{grid-template-columns:44px minmax(0,1fr)}.step button{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>토마토 영어 회화</h1>
+  <p>10분 집중하면 토마토 하나. 듣고, 따라 하고, 내 입으로 말하기까지.</p>
+  <div class="stage">
+   <div class="timer" id="timer">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+     <path d="M100 40c-8-14-24-18-36-12 10 2 18 8 22 16-14-4-28 2-34 12 12-4 26-2 36 6" fill="#2f8f46"/>
+     <path d="M100 40c8-14 24-18 36-12-10 2-18 8-22 16 14-4 28 2 34 12-12-4-26-2-36 6" fill="#3aa356"/>
+     <circle cx="100" cy="116" r="76" fill="#b8321f"/>
+     <circle id="fill" cx="100" cy="116" r="76" fill="#ff5a3c" style="transition:opacity .5s"/>
+     <circle cx="100" cy="116" r="84" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="6"/>
+     <circle id="ring" cx="100" cy="116" r="84" fill="none" stroke="#ffc531" stroke-width="6" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="rotate(-90 100 116)"/>
+     <ellipse cx="70" cy="88" rx="16" ry="9" fill="rgba(255,255,255,.35)" transform="rotate(-30 70 88)"/>
+    </svg>
+    <div class="t"><b id="clock">10:00</b><span id="tstate">시작을 누르세요</span></div>
+   </div>
+   <div>
+    <div class="stats">
+     <div class="stat"><b id="sToday">0</b><span>오늘 토마토</span></div>
+     <div class="stat"><b id="sStreak">0</b><span>연속 일수</span></div>
+     <div class="stat"><b id="sLeague">씨앗</b><span>이번 주 리그</span></div>
+    </div>
+    <div class="ctrl">
+     <button class="pri" id="bStart">10분 시작</button>
+     <button class="ghost" id="bStop">멈춤</button>
+     <label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="auto" style="width:22px;height:22px"> 끝나면 자동 반복</label>
+    </div>
+    <div class="crate" id="crate"><small>오늘의 상자</small></div>
+    <p class="note" style="color:#fff;opacity:.85;margin:8px 0 0">다른 탭·앱으로 나가면 타이머가 자동으로 멈춥니다. 순수 집중 시간만 셉니다.</p>
+   </div>
+  </div>
+ </div>
+</header>
+<nav><div class="wrap" role="tablist">
+ <button role="tab" data-t="routine" aria-selected="true">오늘 루틴</button>
+ <button role="tab" data-t="cards">표현 카드</button>
+ <button role="tab" data-t="talk">상황 회화</button>
+ <button role="tab" data-t="import">자료 넣기</button>
+ <button role="tab" data-t="log">기록·리그</button>
+</div></nav>
+<main class="wrap">
+<section id="routine" class="on">
+ <h2>하루 30분, 토마토 3개 루틴</h2>
+ <p class="note">입력(듣기) → 모방(쉐도잉) → 인출(카드) → 출력(회화). 단계마다 10분 타이머 하나씩 돌리세요.</p>
+ <div id="steps"></div>
+ <div class="card" style="margin-top:18px">
+  <h3>왜 이 순서인가</h3>
+  <p>문장 단위 '덩어리 표현'을 귀로 넣고, 소리 내 따라 하고, 한국어만 보고 영어를 꺼내 보고(인출 연습), 마지막에 상황 속에서 직접 말합니다. 카드는 맞힐수록 복습 간격이 1·3·7·14·30일로 늘어나 잊을 때쯤 다시 나옵니다.</p>
+ </div>
+</section>
+<section id="cards">
+ <h2>표현 카드</h2>
+ <div class="row"><select id="deck" style="max-width:260px"></select><button id="bMode">입력 모드로</button></div>
+ <div class="boxes" id="boxes"></div>
+ <div class="card flash" id="flash" tabindex="0"></div>
+ <div id="typeArea" style="display:none;margin-top:10px"><input id="typeIn" placeholder="영어로 말하듯 입력하세요" autocomplete="off"><div id="typeFb" class="fb"></div></div>
+ <div class="row" style="margin-top:12px">
+  <button id="bSpeak">듣기</button><button id="bSlow">천천히</button>
+  <button class="leafb" id="bKnow">알았다</button><button class="pri" id="bDont">다시</button>
+ </div>
+ <p class="note" id="cardInfo"></p>
+</section>
+<section id="talk">
+ <h2>상황 회화</h2>
+ <div class="row"><select id="scene" style="max-width:320px"></select><button id="bRestart">처음부터</button></div>
+ <div id="chat" style="margin-top:12px"></div>
+ <div class="card" id="turn" style="margin-top:10px"></div>
+</section>
+<section id="import">
+ <h2>유튜브 → NotebookLM → 이 앱</h2>
+ <div class="grid2">
+  <div class="card">
+   <h3>1. 자료 모으기</h3>
+   <p>NotebookLM 새 노트북에 유튜브 링크를 소스로 넣습니다(자막 있는 영상). 원어민 회화, 상황극, 표현 강의 영상 5~10개가 적당합니다.</p>
+   <h3>2. 아래 프롬프트 붙여넣기</h3>
+   <pre id="prompt">이 소스들에서 실제 회화에 바로 쓸 수 있는 영어 표현을 뽑아줘.
+형식을 반드시 지켜줘. 설명 문장은 쓰지 마.
+
+# 덱: (주제 이름)
+영어 문장 | 한국어 뜻
+(20~30줄, 단어 말고 통째로 말할 수 있는 문장)
+
+## 상황: (상황 이름)
+A: 상대 영어 대사 | 한국어 뜻
+B: 내 영어 대사 | 한국어 뜻
+(A·B 번갈아 6~10줄, 상황 2~3개)</pre>
+   <button id="bCopy">프롬프트 복사</button>
+  </div>
+  <div class="card">
+   <h3>3. 결과 붙여넣기</h3>
+   <textarea id="paste" placeholder="NotebookLM 답을 그대로 붙여넣으세요"></textarea>
+   <div class="row" style="margin-top:10px"><button class="leafb" id="bImport">가져오기</button><button id="bClearMine">내가 넣은 자료 지우기</button></div>
+   <p class="fb" id="impFb"></p>
+  </div>
+ </div>
+</section>
+<section id="log">
+ <h2>기록과 리그</h2>
+ <h3>최근 8주 토마토 벽</h3>
+ <div class="wall" id="wall" style="margin:12px 0 20px"></div>
+ <h3>이번 주 리그 (주간 토마토 수)</h3>
+ <div class="league" id="league" style="margin:12px 0"></div>
+ <p class="note">진행 기록은 이 기기의 브라우저에만 저장됩니다. 다른 사람은 같은 링크를 열면 자기 기록으로 따로 시작합니다.</p>
+ <div class="row"><button id="bReset">기록 전체 초기화</button></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tomatoEN1';
+const BASE_DECKS={'일상 스몰토크':[['How have you been?','그동안 어떻게 지냈어요?'],['I\'ve been swamped with work lately.','요즘 일 때문에 정신없었어요.'],['What do you do for fun?','쉴 때 뭐 하세요?'],['That makes sense.','그럴 만하네요.'],['I\'m not sure I follow.','무슨 말인지 잘 모르겠어요.'],['Could you say that again?','다시 한번 말해 줄래요?'],['It depends on the situation.','상황에 따라 달라요.'],['I\'ll keep that in mind.','기억해 둘게요.'],['Let me think about it.','생각 좀 해 볼게요.'],['No worries, take your time.','괜찮아요, 천천히 하세요.']],
+'여행·식당':[['Can I get a table for two?','두 명 자리 있나요?'],['What do you recommend?','뭘 추천하세요?'],['I\'ll have the same.','같은 걸로 주세요.'],['Could we get the check, please?','계산서 주시겠어요?'],['Is it within walking distance?','걸어갈 만한 거리인가요?'],['I have a reservation under Kim.','김 이름으로 예약했어요.'],['Is breakfast included?','조식 포함인가요?'],['Which way is the subway?','지하철은 어느 쪽인가요?'],['I think there\'s a mistake on the bill.','계산서가 잘못된 것 같아요.'],['Can I pay by card?','카드 되나요?']],
+'업무·현장':[['Let me walk you through the schedule.','일정을 차근차근 설명드릴게요.'],['We\'re running a bit behind schedule.','일정이 조금 늦어지고 있어요.'],['Safety comes first on this site.','이 현장은 안전이 우선입니다.'],['Please wear your helmet at all times.','항상 안전모를 착용해 주세요.'],['Could you send me the drawings?','도면 좀 보내 주시겠어요?'],['Let\'s go over the details.','세부 사항을 같이 검토하죠.'],['I\'ll get back to you by Friday.','금요일까지 답드릴게요.'],['What\'s the main issue here?','여기서 핵심 문제가 뭔가요?'],['We need to double-check the numbers.','숫자를 다시 확인해야 해요.'],['Thanks for your patience.','기다려 주셔서 감사합니다.']]};
+const BASE_SCENES={'카페에서 주문':[['A','Hi, what can I get for you?','안녕하세요, 뭘 드릴까요?'],['B','Can I get an iced americano, please?','아이스 아메리카노 하나 주세요.'],['A','Sure. What size would you like?','네, 사이즈는요?'],['B','A medium, please.','중간 사이즈요.'],['A','For here or to go?','드시고 가세요, 가져가세요?'],['B','To go, please. Can I pay by card?','가져갈게요. 카드 되나요?'],['A','Of course. Tap it right here.','그럼요. 여기 대 주세요.'],['B','Thanks. Have a nice day.','감사합니다. 좋은 하루 되세요.']],
+'호텔 체크인':[['A','Good evening. Checking in?','안녕하세요. 체크인하시나요?'],['B','Yes, I have a reservation under Kim.','네, 김 이름으로 예약했어요.'],['A','Got it. Two nights, right?','확인했습니다. 2박 맞으시죠?'],['B','That\'s right. Is breakfast included?','맞아요. 조식 포함인가요?'],['A','Yes, from seven to ten on the second floor.','네, 7시부터 10시까지 2층입니다.'],['B','Great. Could I get a late checkout?','좋네요. 늦은 체크아웃 가능할까요?'],['A','We can do noon at no extra charge.','12시까지는 추가 요금 없이 됩니다.'],['B','Perfect, thank you.','좋아요, 감사합니다.']],
+'현장 방문객 안내':[['A','Hi, I\'m here for the site tour.','안녕하세요, 현장 견학 왔어요.'],['B','Welcome. Please wear your helmet at all times.','환영합니다. 항상 안전모를 착용해 주세요.'],['A','Sure. How far along is the project?','네. 공사는 얼마나 진행됐나요?'],['B','We\'re about seventy percent done.','약 70% 진행됐습니다.'],['A','Are you on schedule?','일정대로 가고 있나요?'],['B','We\'re running a bit behind because of the rain.','비 때문에 조금 늦어지고 있어요.'],['A','I see. When do you expect to finish?','그렇군요. 언제 끝날 것 같나요?'],['B','By the end of next year, if all goes well.','순조로우면 내년 말까지요.']]};
+const DAYS=[0,1,3,7,14,30];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S={tom:{},srs:{},steps:{},myDecks:{},myScenes:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const decks=()=>Object.assign({},BASE_DECKS,S.myDecks);
+const scenes=()=>Object.assign({},BASE_SCENES,S.myScenes);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
+/* 음성 */
+const say=(txt,rate)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=rate||0.95;speechSynthesis.speak(u)}catch(e){toast('이 브라우저는 음성 재생을 지원하지 않아요')}};
+/* 탭 */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='log')renderLog()});
+/* 타이머 */
+const LEN=600;let left=LEN,run=null;
+const drawT=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');const p=1-left/LEN;$('#ring').style.strokeDashoffset=527.8*(1-p);$('#fill').style.opacity=.25+.75*p};
+const stop=(msg)=>{clearInterval(run);run=null;$('#tstate').textContent=msg||'멈춤';$('#bStart').textContent=left<LEN?'이어서':'10분 시작'};
+const start=()=>{if(run)return;$('#tstate').textContent='집중 중';$('#bStart').textContent='진행 중';run=setInterval(()=>{left--;drawT();if(left<=0){earn();left=LEN;drawT();if($('#auto').checked){$('#tstate').textContent='다음 토마토 진행 중'}else stop('토마토 수확!')}},1000)};
+const earn=()=>{const d=today();S.tom[d]=(S.tom[d]||0)+1;save();renderTop();toast('토마토 하나 수확! 오늘 '+S.tom[d]+'개')};
+$('#bStart').onclick=start;$('#bStop').onclick=()=>stop();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stop('자리 비움으로 멈춤')});
+/* 상단 통계 */
+const weekCount=()=>{let n=0;const d=new Date();const dow=(d.getDay()+6)%7;for(let i=0;i<=dow;i++)n+=S.tom[addDays(today(),-i)]||0;return n};
+const LEAGUES=[['씨앗',0],['새싹',5],['줄기',15],['꽃',30],['열매',50]];
+const league=n=>LEAGUES.filter(l=>n>=l[1]).pop()[0];
+const streak=()=>{let n=0,d=today();if(!S.tom[d])d=addDays(d,-1);while(S.tom[d]){n++;d=addDays(d,-1)}return n};
+const tomSvg='<svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="14" fill="#e8402a"/><path d="M20 10l-6-3 2 5-6 1 6 2M20 10l6-3-2 5 6 1-6 2" fill="#2f8f46"/><ellipse cx="14" cy="18" rx="4" ry="2.4" fill="rgba(255,255,255,.4)"/></svg>';
+const renderTop=()=>{const n=S.tom[today()]||0;$('#sToday').textContent=n;$('#sStreak').textContent=streak();$('#sLeague').textContent=league(weekCount());$('#crate').innerHTML='<small>오늘의 상자'+(n?'':' · 첫 토마토는 10분이면 됩니다')+'</small>'+tomSvg.repeat(Math.min(n,24))+(n>24?' +'+(n-24):'')};
+/* 루틴 */
+const STEPS=[['듣기 입력','영상이나 카드 [듣기]로 오늘 표현을 귀에 넣기. 자막 없이 한 번, 자막 보고 한 번.'],['쉐도잉','[듣기] 직후 0.5초 늦게 그림자처럼 따라 말하기. [천천히]로 시작해 원래 속도까지.'],['카드 인출','표현 카드를 입력 모드로. 한국어만 보고 영어를 꺼내기. 막히면 [다시].'],['상황 회화','상황 하나를 골라 내 대사를 소리 내 말하고 입력하기. 끝까지 가면 완주.']];
+const renderSteps=()=>{const d=S.steps[today()]||{};$('#steps').innerHTML=STEPS.map((s,i)=>'<div class="step'+(d[i]?' done':'')+'"><div class="n">'+(i+1)+'</div><div><b>'+s[0]+'</b><p>'+s[1]+'</p></div><button data-i="'+i+'">'+(d[i]?'완료됨':'완료 표시')+'</button></div>').join('');document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>{const t=today();S.steps[t]=S.steps[t]||{};S.steps[t][b.dataset.i]=!S.steps[t][b.dataset.i];const all=STEPS.every((_,i)=>S.steps[t][i]);if(all&&!S.steps[t].bonus){S.steps[t].bonus=1;S.tom[t]=(S.tom[t]||0)+1;toast('루틴 완주 보너스 토마토!')}save();renderSteps();renderTop()})};
+/* 카드 (라이트너 5상자) */
+let typeMode=false,cur=null,shown=false;
+const cid=(deck,en)=>deck+'::'+en;
+const fillDeckSel=()=>{const ds=Object.keys(decks());$('#deck').innerHTML=ds.map(d=>'<option>'+esc(d)+'</option>').join('');};
+const deckCards=()=>{const d=$('#deck').value;return(decks()[d]||[]).map(c=>{const id=cid(d,c[0]);const st=S.srs[id]||{box:0,due:today()};return{id,en:c[0],ko:c[1],box:st.box,due:st.due}})};
+const pick=()=>{const cs=deckCards();const due=cs.filter(c=>c.due<=today()).sort((a,b)=>a.box-b.box);cur=due[0]||null;shown=false;renderCard(cs,due.length)};
+const renderCard=(cs,dueN)=>{$('#boxes').innerHTML=[1,2,3,4,5].map(b=>'<div><b>'+cs.filter(c=>Math.max(1,c.box)===b||(b===1&&c.box===0)).length+'</b>'+b+'상자</div>').join('');
+ const f=$('#flash');$('#typeIn').value='';$('#typeFb').textContent='';
+ if(!cur){f.innerHTML='<div class="en">오늘 복습 끝!</div><div class="ko">내일 다시 나올 카드가 기다리고 있어요</div>';$('#cardInfo').textContent='전체 '+cs.length+'장';$('#typeArea').style.display='none';return}
+ $('#typeArea').style.display=typeMode?'block':'none';
+ f.innerHTML=typeMode?'<div class="ko" style="font-size:22px;color:inherit">'+esc(cur.ko)+'</div>'+(shown?'<div class="en">'+esc(cur.en)+'</div>':'<div class="note">영어로 입력하거나 눌러서 정답 보기</div>'):'<div class="en">'+esc(cur.en)+'</div>'+(shown?'<div class="ko">'+esc(cur.ko)+'</div>':'<div class="note">눌러서 뜻 보기</div>');
+ $('#cardInfo').textContent='오늘 남은 카드 '+dueN+'장 · 이 카드는 '+Math.max(1,cur.box)+'상자';if(typeMode&&!shown)setTimeout(()=>$('#typeIn').focus(),0)};
+const grade=ok=>{if(!cur)return;const b=ok?Math.min(5,Math.max(1,cur.box)+1):1;S.srs[cur.id]={box:b,due:ok?addDays(today(),DAYS[b]):today()};save();if(!ok)toast('조금 뒤에 다시 나와요');pick()};
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+const score=(a,b)=>{const x=norm(a),y=norm(b);if(!y.length)return 0;let hit=0;const pool=[...x];y.forEach(w=>{const i=pool.indexOf(w);if(i>-1){hit++;pool.splice(i,1)}});return hit/Math.max(y.length,x.length)};
+$('#flash').onclick=()=>{if(cur){shown=true;renderCard(deckCards(),deckCards().filter(c=>c.due<=today()).length);if(!typeMode)say(cur.en)}};
+$('#flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#flash').click()}};
+$('#typeIn').onkeydown=e=>{if(e.key!=='Enter'||!cur)return;const sc=score(e.target.value,cur.en);shown=true;const ok=sc>=.8;renderCard(deckCards(),deckCards().filter(c=>c.due<=today()).length);$('#typeIn').value=e.target.value;$('#typeFb').className='fb '+(ok?'ok':'no');$('#typeFb').textContent=(ok?'통과 ':'아쉬워요 ')+Math.round(sc*100)+'% 일치 · [알았다]/[다시]로 넘기세요';say(cur.en)};
+$('#bMode').onclick=()=>{typeMode=!typeMode;$('#bMode').textContent=typeMode?'보기 모드로':'입력 모드로';pick()};
+$('#bSpeak').onclick=()=>cur&&say(cur.en);$('#bSlow').onclick=()=>cur&&say(cur.en,.65);
+$('#bKnow').onclick=()=>grade(true);$('#bDont').onclick=()=>grade(false);
+$('#deck').onchange=pick;
+/* 상황 회화 */
+let li=0;
+const fillScene=()=>{$('#scene').innerHTML=Object.keys(scenes()).map(s=>'<option>'+esc(s)+'</option>').join('')};
+const lines=()=>scenes()[$('#scene').value]||[];
+const renderTalk=()=>{const L=lines();$('#chat').innerHTML=L.slice(0,li).map(l=>'<div class="bubble '+(l[0]==='A'?'a':'b')+'">'+esc(l[1])+'<small>'+esc(l[2])+'</small></div>').join('');
+ const t=$('#turn');if(li>=L.length){t.innerHTML='<h3>완주!</h3><p>내 대사를 모두 말했어요. 한 번 더 하면 더 자연스러워집니다.</p><button class="pri" id="tAgain">한 번 더</button>';$('#tAgain').onclick=()=>{li=0;renderTalk()};return}
+ const l=L[li];if(l[0]==='A'){t.innerHTML='<p class="note">상대가 말합니다</p><div class="row"><button class="pri" id="tPlay">상대 대사 듣기</button><button id="tNext">다음</button></div>';$('#tPlay').onclick=()=>say(l[1]);$('#tNext').onclick=()=>{li++;renderTalk();const n=lines()[li];if(n&&n[0]==='A')say(n[1])};say(l[1]);return}
+ t.innerHTML='<p><b>내 차례:</b> '+esc(l[2])+'</p><p class="note">먼저 소리 내 말해 보고, 같은 문장을 입력하세요.</p><input id="tIn" placeholder="영어로 입력 후 Enter" autocomplete="off"><div class="fb" id="tFb"></div><div class="row" style="margin-top:8px"><button id="tHint">첫 단어 힌트</button><button id="tShow">정답 보기</button></div>';
+ const ans=()=>{const v=$('#tIn').value;const sc=score(v,l[1]);const ok=sc>=.75;$('#tFb').className='fb '+(ok?'ok':'no');$('#tFb').innerHTML=(ok?'좋아요! ':'모범 답: ')+esc(l[1])+' <span class="note">('+Math.round(sc*100)+'%)</span>';say(l[1]);if(ok)setTimeout(()=>{li++;renderTalk();const n=lines()[li];if(n&&n[0]==='A')say(n[1])},1400)};
+ $('#tIn').onkeydown=e=>{if(e.key==='Enter')ans()};$('#tHint').onclick=()=>{$('#tFb').className='fb';$('#tFb').textContent='힌트: '+l[1].split(' ').slice(0,2).join(' ')+' ...'};
+ $('#tShow').onclick=()=>{$('#tFb').className='fb';$('#tFb').textContent=l[1];say(l[1]);setTimeout(()=>{li++;renderTalk()},2200)};setTimeout(()=>$('#tIn').focus(),0)};
+$('#scene').onchange=$('#bRestart').onclick=()=>{li=0;renderTalk()};
+/* 가져오기 */
+$('#bCopy').onclick=()=>{try{navigator.clipboard.writeText($('#prompt').textContent).then(()=>toast('복사했어요'),()=>toast('길게 눌러 직접 복사해 주세요'))}catch(e){toast('길게 눌러 직접 복사해 주세요')}};
+$('#bImport').onclick=()=>{const txt=$('#paste').value;let deck=null,scene=null,nd=0,ns=0;const D={},C={};
+ txt.split(/\r?\n/).forEach(r=>{r=r.replace(/\*\*/g,'').trim();if(!r)return;let m;
+  if(m=r.match(/^#\s*덱\s*[:：]\s*(.+)/)){deck=m[1].trim();scene=null;D[deck]=D[deck]||[];return}
+  if(m=r.match(/^##\s*상황\s*[:：]\s*(.+)/)){scene=m[1].trim();deck=null;C[scene]=C[scene]||[];return}
+  if(scene&&(m=r.match(/^[-*]?\s*([AB])\s*[:：]\s*(.+?)\s*\|\s*(.+)$/))){C[scene].push([m[1],m[2],m[3]]);ns++;return}
+  if(deck&&(m=r.replace(/^[-*\d.)\s]+/,'').match(/^(.+?)\s*\|\s*(.+)$/))){D[deck].push([m[1].trim(),m[2].trim()]);nd++}});
+ Object.keys(D).forEach(k=>{if(D[k].length)S.myDecks['내 자료·'+k]=D[k]});Object.keys(C).forEach(k=>{if(C[k].length)S.myScenes['내 자료·'+k]=C[k]});save();
+ $('#impFb').className='fb '+(nd+ns?'ok':'no');$('#impFb').textContent=nd+ns?'표현 '+nd+'개, 회화 '+ns+'줄을 넣었어요. 카드·회화 탭에서 "내 자료"를 고르세요.':'형식을 못 찾았어요. "# 덱:", "## 상황:", "영어 | 한국어" 형식인지 확인해 주세요.';fillDeckSel();fillScene()};
+let clearArm=0;$('#bClearMine').onclick=()=>{if(Date.now()-clearArm>3000){clearArm=Date.now();toast('한 번 더 누르면 지웁니다');return}S.myDecks={};S.myScenes={};save();fillDeckSel();fillScene();pick();toast('내 자료를 지웠어요')};
+/* 기록 */
+const renderLog=()=>{let h='';for(let i=55;i>=0;i--){const d=addDays(today(),-i);const n=S.tom[d]||0;h+='<i title="'+d+' · '+n+'개" data-v="'+(n>=3?3:n)+'"></i>'}$('#wall').innerHTML=h;
+ const w=weekCount(),me=league(w);$('#league').innerHTML=LEAGUES.map(l=>'<div class="'+(l[0]===me?'me':'')+'"><b>'+l[0]+'</b><br>'+l[1]+'개+</div>').join('');
+ const nx=LEAGUES.find(l=>l[1]>w);$('#league').insertAdjacentHTML('afterend','')};
+let resetArm=0;$('#bReset').onclick=()=>{if(Date.now()-resetArm>3000){resetArm=Date.now();toast('한 번 더 누르면 모든 기록이 지워집니다');return}S={tom:{},srs:{},steps:{},myDecks:S.myDecks,myScenes:S.myScenes};save();renderTop();renderSteps();renderLog();pick();toast('기록을 초기화했어요')};
+fillDeckSel();fillScene();drawT();renderTop();renderSteps();pick();renderTalk();
+}
+</script>
+</body>
+</html>
