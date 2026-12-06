@@ -233,7 +233,7 @@ try{voicePick=localStorage.getItem(VKEY)||''}catch(e){}
 document.querySelectorAll('.voiceSel').forEach(sel=>sel.onchange=()=>setVoice(sel.value));
 try{if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=fillVoiceSel}catch(e){}
 /* 탭 */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='log')renderLog()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='log')renderLog();if(b.dataset.t==='talk'&&!talkPlayed){talkPlayed=true;setTimeout(()=>{const L=lines();if(L[0]&&L[0][0]==='A')say(L[0][1])},150)}});
 /* 타이머 */
 const LEN=600;let left=LEN,run=null;
 const drawT=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');const p=1-left/LEN;$('#ring').style.strokeDashoffset=527.8*(1-p);$('#fill').style.opacity=.25+.75*p};
@@ -275,14 +275,14 @@ $('#bSpeak').onclick=()=>cur&&say(cur.en);$('#bSlow').onclick=()=>cur&&say(cur.e
 $('#bKnow').onclick=()=>grade(true);$('#bDont').onclick=()=>grade(false);
 $('#deck').onchange=pick;
 /* 상황 회화 */
-let li=0;
+let li=0,talkPlayed=false;
 const fillScene=()=>{$('#scene').innerHTML=Object.keys(scenes()).map(s=>'<option>'+esc(s)+'</option>').join('')};
 const lines=()=>scenes()[$('#scene').value]||[];
 const renderTalk=()=>{const L=lines();$('#chat').innerHTML=L.slice(0,li).map(l=>'<div class="bubble '+(l[0]==='A'?'a':'b')+'">'+esc(l[1])+'<small>'+esc(l[2])+'</small></div>').join('');
  const t=$('#turn');if(li>=L.length){t.innerHTML='<h3>완주!</h3><p>내 대사를 모두 말했어요. 한 번 더 하면 더 자연스러워집니다.</p><button class="pri" id="tAgain">한 번 더</button>';$('#tAgain').onclick=()=>{li=0;renderTalk()};return}
- const l=L[li];if(l[0]==='A'){t.innerHTML='<p class="note">상대가 말합니다</p><div class="row"><button class="pri" id="tPlay">상대 대사 듣기</button><button id="tNext">다음</button></div>';$('#tPlay').onclick=()=>say(l[1]);$('#tNext').onclick=()=>{li++;renderTalk();const n=lines()[li];if(n&&n[0]==='A')say(n[1])};say(l[1]);return}
+ const l=L[li];if(l[0]==='A'){t.innerHTML='<p class="note">상대가 말합니다</p><div class="row"><button class="pri" id="tPlay">상대 대사 듣기</button><button id="tNext">다음</button></div>';$('#tPlay').onclick=()=>say(l[1]);$('#tNext').onclick=()=>{li++;renderTalk()};if($('#talk').classList.contains('on'))say(l[1]);return}
  t.innerHTML='<p><b>내 차례:</b> '+esc(l[2])+'</p><p class="note">먼저 소리 내 말해 보고, 같은 문장을 입력하세요.</p><input id="tIn" placeholder="영어로 입력 후 Enter" autocomplete="off"><div class="fb" id="tFb"></div><div class="row" style="margin-top:8px"><button id="tHint">첫 단어 힌트</button><button id="tShow">정답 보기</button></div>';
- const ans=()=>{const v=$('#tIn').value;const sc=score(v,l[1]);const ok=sc>=.75;$('#tFb').className='fb '+(ok?'ok':'no');$('#tFb').innerHTML=(ok?'좋아요! ':'모범 답: ')+esc(l[1])+' <span class="note">('+Math.round(sc*100)+'%)</span>';say(l[1]);if(ok)setTimeout(()=>{li++;renderTalk();const n=lines()[li];if(n&&n[0]==='A')say(n[1])},1400)};
+ const ans=()=>{const v=$('#tIn').value;const sc=score(v,l[1]);const ok=sc>=.75;$('#tFb').className='fb '+(ok?'ok':'no');$('#tFb').innerHTML=(ok?'좋아요! ':'모범 답: ')+esc(l[1])+' <span class="note">('+Math.round(sc*100)+'%)</span>';say(l[1]);if(ok)setTimeout(()=>{li++;renderTalk()},1400)};
  $('#tIn').onkeydown=e=>{if(e.key==='Enter')ans()};$('#tHint').onclick=()=>{$('#tFb').className='fb';$('#tFb').textContent='힌트: '+l[1].split(' ').slice(0,2).join(' ')+' ...'};
  $('#tShow').onclick=()=>{$('#tFb').className='fb';$('#tFb').textContent=l[1];say(l[1]);setTimeout(()=>{li++;renderTalk()},2200)};setTimeout(()=>$('#tIn').focus(),0)};
 $('#scene').onchange=$('#bRestart').onclick=()=>{li=0;renderTalk()};
