@@ -127,6 +127,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
 <section id="cards">
  <h2>표현 카드</h2>
  <div class="row"><select id="deck" style="max-width:260px"></select><button id="bMode">입력 모드로</button></div>
+ <div class="row" style="margin-top:8px;gap:8px"><span class="note">음성</span><select class="voiceSel" aria-label="영어 음성 선택" style="max-width:240px;font-size:14px;padding:8px 10px;min-height:40px"></select></div>
  <div class="boxes" id="boxes"></div>
  <div class="card flash" id="flash" tabindex="0"></div>
  <div id="typeArea" style="display:none;margin-top:10px"><input id="typeIn" placeholder="영어로 말하듯 입력하세요" autocomplete="off"><div id="typeFb" class="fb"></div></div>
@@ -139,6 +140,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
 <section id="talk">
  <h2>상황 회화</h2>
  <div class="row"><select id="scene" style="max-width:320px"></select><button id="bRestart">처음부터</button></div>
+ <div class="row" style="margin-top:8px;gap:8px"><span class="note">음성</span><select class="voiceSel" aria-label="영어 음성 선택" style="max-width:240px;font-size:14px;padding:8px 10px;min-height:40px"></select></div>
  <div id="chat" style="margin-top:12px"></div>
  <div class="card" id="turn" style="margin-top:10px"></div>
 </section>
@@ -192,6 +194,7 @@ const BASE_DECKS={'일상 스몰토크':[['How have you been?','그동안 어떻
 const BASE_SCENES={'카페에서 주문':[['A','Hi, what can I get for you?','안녕하세요, 뭘 드릴까요?'],['B','Can I get an iced americano, please?','아이스 아메리카노 하나 주세요.'],['A','Sure. What size would you like?','네, 사이즈는요?'],['B','A medium, please.','중간 사이즈요.'],['A','For here or to go?','드시고 가세요, 가져가세요?'],['B','To go, please. Can I pay by card?','가져갈게요. 카드 되나요?'],['A','Of course. Tap it right here.','그럼요. 여기 대 주세요.'],['B','Thanks. Have a nice day.','감사합니다. 좋은 하루 되세요.']],
 '호텔 체크인':[['A','Good evening. Checking in?','안녕하세요. 체크인하시나요?'],['B','Yes, I have a reservation under Kim.','네, 김 이름으로 예약했어요.'],['A','Got it. Two nights, right?','확인했습니다. 2박 맞으시죠?'],['B','That\'s right. Is breakfast included?','맞아요. 조식 포함인가요?'],['A','Yes, from seven to ten on the second floor.','네, 7시부터 10시까지 2층입니다.'],['B','Great. Could I get a late checkout?','좋네요. 늦은 체크아웃 가능할까요?'],['A','We can do noon at no extra charge.','12시까지는 추가 요금 없이 됩니다.'],['B','Perfect, thank you.','좋아요, 감사합니다.']],
 '현장 방문객 안내':[['A','Hi, I\'m here for the site tour.','안녕하세요, 현장 견학 왔어요.'],['B','Welcome. Please wear your helmet at all times.','환영합니다. 항상 안전모를 착용해 주세요.'],['A','Sure. How far along is the project?','네. 공사는 얼마나 진행됐나요?'],['B','We\'re about seventy percent done.','약 70% 진행됐습니다.'],['A','Are you on schedule?','일정대로 가고 있나요?'],['B','We\'re running a bit behind because of the rain.','비 때문에 조금 늦어지고 있어요.'],['A','I see. When do you expect to finish?','그렇군요. 언제 끝날 것 같나요?'],['B','By the end of next year, if all goes well.','순조로우면 내년 말까지요.']]};
+const AUDIO_MAP={'How have you been?':'card-01.mp3','I\'ve been swamped with work lately.':'card-02.mp3','What do you do for fun?':'card-03.mp3','That makes sense.':'card-04.mp3','I\'m not sure I follow.':'card-05.mp3','Could you say that again?':'card-06.mp3','It depends on the situation.':'card-07.mp3','I\'ll keep that in mind.':'card-08.mp3','Let me think about it.':'card-09.mp3','No worries, take your time.':'card-10.mp3','Can I get a table for two?':'card-11.mp3','What do you recommend?':'card-12.mp3','I\'ll have the same.':'card-13.mp3','Could we get the check, please?':'card-14.mp3','Is it within walking distance?':'card-15.mp3','I have a reservation under Kim.':'card-16.mp3','Is breakfast included?':'card-17.mp3','Which way is the subway?':'card-18.mp3','I think there\'s a mistake on the bill.':'card-19.mp3','Can I pay by card?':'card-20.mp3','Let me walk you through the schedule.':'card-21.mp3','We\'re running a bit behind schedule.':'card-22.mp3','Safety comes first on this site.':'card-23.mp3','Please wear your helmet at all times.':'card-24.mp3','Could you send me the drawings?':'card-25.mp3','Let\'s go over the details.':'card-26.mp3','I\'ll get back to you by Friday.':'card-27.mp3','What\'s the main issue here?':'card-28.mp3','We need to double-check the numbers.':'card-29.mp3','Thanks for your patience.':'card-30.mp3','Hi, what can I get for you?':'scene1-a1.mp3','Can I get an iced americano, please?':'scene1-b1.mp3','Sure. What size would you like?':'scene1-a2.mp3','A medium, please.':'scene1-b2.mp3','For here or to go?':'scene1-a3.mp3','To go, please. Can I pay by card?':'scene1-b3.mp3','Of course. Tap it right here.':'scene1-a4.mp3','Thanks. Have a nice day.':'scene1-b4.mp3','Good evening. Checking in?':'scene2-a1.mp3','Yes, I have a reservation under Kim.':'scene2-b1.mp3','Got it. Two nights, right?':'scene2-a2.mp3','That\'s right. Is breakfast included?':'scene2-b2.mp3','Yes, from seven to ten on the second floor.':'scene2-a3.mp3','Great. Could I get a late checkout?':'scene2-b3.mp3','We can do noon at no extra charge.':'scene2-a4.mp3','Perfect, thank you.':'scene2-b4.mp3','Hi, I\'m here for the site tour.':'scene3-a1.mp3','Welcome. Please wear your helmet at all times.':'scene3-b1.mp3','Sure. How far along is the project?':'scene3-a2.mp3','We\'re about seventy percent done.':'scene3-b2.mp3','Are you on schedule?':'scene3-a3.mp3','We\'re running a bit behind because of the rain.':'scene3-b3.mp3','I see. When do you expect to finish?':'scene3-a4.mp3','By the end of next year, if all goes well.':'scene3-b4.mp3'};
 const DAYS=[0,1,3,7,14,30];
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -201,8 +204,34 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const decks=()=>Object.assign({},BASE_DECKS,S.myDecks);
 const scenes=()=>Object.assign({},BASE_SCENES,S.myScenes);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)};
-/* 음성 */
-const say=(txt,rate)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=rate||0.95;speechSynthesis.speak(u)}catch(e){toast('이 브라우저는 음성 재생을 지원하지 않아요')}};
+/* 음성: 1순위 원어민 MP3 → 2순위 브라우저 음성(자동으로 가장 좋은 영어 음성 선택) */
+const VKEY='tomatoEN_voice';
+let curAudio=null,voicePick='',speechToken=0;
+const stopAudio=()=>{if(curAudio){try{curAudio.pause()}catch(e){}curAudio=null}};
+const enVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang||''))}catch(e){return[]}};
+const VGOOD=[['natural',6],['neural',6],['premium',5],['enhanced',5],['online',4],['google us english',5],['google uk english',4],['google',3],['samantha',4],['ava',4],['allison',3],['siri',5],['jenny',4],['aria',4],['andrew',4],['guy',3],['daniel',3],['serena',3],['karen',3],['moira',3],['tessa',3],['fiona',2],['alex',2],['nicky',2]];
+const VBAD=[['compact',-5],['espeak',-6],['festival',-6],['zira',-3],['david',-2],['mark',-1]];
+const voiceScore=v=>{const n=(v.name||'').toLowerCase(),l=(v.lang||'').toLowerCase();let s=0;
+ VGOOD.forEach(k=>{if(n.indexOf(k[0])>-1)s+=k[1]});VBAD.forEach(k=>{if(n.indexOf(k[0])>-1)s+=k[1]});
+ if(/^en[-_]us/i.test(l))s+=3;else if(/^en[-_]gb/i.test(l))s+=2;else if(/^en[-_]au/i.test(l))s+=1;
+ if(v.localService===false)s+=1;return s};
+const autoVoice=()=>{const vs=enVoices();if(!vs.length)return null;return vs.map(v=>({v,s:voiceScore(v)})).sort((a,b)=>b.s-a.s)[0].v};
+const chosenVoice=()=>{const vs=enVoices();if(voicePick){const f=vs.find(v=>v.name===voicePick);if(f)return f}return autoVoice()};
+const speakWeb=(txt,slow)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);const v=chosenVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=slow?0.8:0.95;u.pitch=1;
+ const t=++speechToken;setTimeout(()=>{if(t===speechToken){try{speechSynthesis.speak(u)}catch(e){}}},60)}catch(e){toast('이 브라우저는 음성 재생을 지원하지 않아요')}};
+const say=(txt,slow)=>{speechToken++;const f=AUDIO_MAP[txt];stopAudio();
+ if(!f){speakWeb(txt,slow);return}
+ try{speechSynthesis.cancel()}catch(e){}
+ let a=null;try{a=new Audio('./audio/'+f)}catch(e){speakWeb(txt,slow);return}
+ curAudio=a;a.preload='auto';try{a.playbackRate=slow?0.78:1}catch(e){}
+ const fb=()=>{if(curAudio===a)curAudio=null;speakWeb(txt,slow)};
+ a.onerror=fb;const pr=a.play();if(pr&&pr.catch)pr.catch(fb)};
+const fillVoiceSel=()=>{const vs=enVoices().slice().sort((a,b)=>voiceScore(b)-voiceScore(a));const av=autoVoice();
+ document.querySelectorAll('.voiceSel').forEach(sel=>{sel.innerHTML='<option value="">자동 추천'+(av?' · '+esc(av.name):'')+'</option>'+vs.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+' · '+esc(v.lang)+'</option>').join('');sel.value=voicePick&&vs.some(v=>v.name===voicePick)?voicePick:''})};
+const setVoice=v=>{voicePick=v||'';try{voicePick?localStorage.setItem(VKEY,voicePick):localStorage.removeItem(VKEY)}catch(e){}fillVoiceSel();if(voicePick){const x=chosenVoice();if(x)toast('영어 음성: '+x.name)}else toast('자동 추천 음성으로 설정')};
+try{voicePick=localStorage.getItem(VKEY)||''}catch(e){}
+document.querySelectorAll('.voiceSel').forEach(sel=>sel.onchange=()=>setVoice(sel.value));
+try{if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=fillVoiceSel}catch(e){}
 /* 탭 */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='log')renderLog()});
 /* 타이머 */
@@ -242,7 +271,7 @@ $('#flash').onclick=()=>{if(cur){shown=true;renderCard(deckCards(),deckCards().f
 $('#flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#flash').click()}};
 $('#typeIn').onkeydown=e=>{if(e.key!=='Enter'||!cur)return;const sc=score(e.target.value,cur.en);shown=true;const ok=sc>=.8;renderCard(deckCards(),deckCards().filter(c=>c.due<=today()).length);$('#typeIn').value=e.target.value;$('#typeFb').className='fb '+(ok?'ok':'no');$('#typeFb').textContent=(ok?'통과 ':'아쉬워요 ')+Math.round(sc*100)+'% 일치 · [알았다]/[다시]로 넘기세요';say(cur.en)};
 $('#bMode').onclick=()=>{typeMode=!typeMode;$('#bMode').textContent=typeMode?'보기 모드로':'입력 모드로';pick()};
-$('#bSpeak').onclick=()=>cur&&say(cur.en);$('#bSlow').onclick=()=>cur&&say(cur.en,.65);
+$('#bSpeak').onclick=()=>cur&&say(cur.en);$('#bSlow').onclick=()=>cur&&say(cur.en,true);
 $('#bKnow').onclick=()=>grade(true);$('#bDont').onclick=()=>grade(false);
 $('#deck').onchange=pick;
 /* 상황 회화 */
@@ -273,7 +302,7 @@ const renderLog=()=>{let h='';for(let i=55;i>=0;i--){const d=addDays(today(),-i)
  const w=weekCount(),me=league(w);$('#league').innerHTML=LEAGUES.map(l=>'<div class="'+(l[0]===me?'me':'')+'"><b>'+l[0]+'</b><br>'+l[1]+'개+</div>').join('');
  const nx=LEAGUES.find(l=>l[1]>w);$('#league').insertAdjacentHTML('afterend','')};
 let resetArm=0;$('#bReset').onclick=()=>{if(Date.now()-resetArm>3000){resetArm=Date.now();toast('한 번 더 누르면 모든 기록이 지워집니다');return}S={tom:{},srs:{},steps:{},myDecks:S.myDecks,myScenes:S.myScenes};save();renderTop();renderSteps();renderLog();pick();toast('기록을 초기화했어요')};
-fillDeckSel();fillScene();drawT();renderTop();renderSteps();pick();renderTalk();
+fillDeckSel();fillScene();fillVoiceSel();drawT();renderTop();renderSteps();pick();renderTalk();
 }
 </script>
 </body>
