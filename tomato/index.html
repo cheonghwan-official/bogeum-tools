@@ -299,7 +299,7 @@ $('#bImport').onclick=()=>{const txt=$('#paste').value;let deck=null,scene=null,
 let clearArm=0;$('#bClearMine').onclick=()=>{if(Date.now()-clearArm>3000){clearArm=Date.now();toast('한 번 더 누르면 지웁니다');return}S.myDecks={};S.myScenes={};save();fillDeckSel();fillScene();pick();toast('내 자료를 지웠어요')};
 /* 기록 */
 const renderLog=()=>{let h='';for(let i=55;i>=0;i--){const d=addDays(today(),-i);const n=S.tom[d]||0;h+='<i title="'+d+' · '+n+'회" data-v="'+(n>=3?3:n)+'"></i>'}$('#wall').innerHTML=h;
- const w=weekCount(),me=league(w);$('#league').innerHTML=LEAGUES.map(l=>'<div class="'+(l[0]===me?'me':'')+'"><b>'+l[0]+'</b><br>'+l[1]+'개+</div>').join('');
+ const w=weekCount(),me=league(w);$('#league').innerHTML=LEAGUES.map(l=>'<div class="'+(l[0]===me?'me':'')+'"><b>'+l[0]+'</b><br>'+l[1]+'회+</div>').join('');
  const nx=LEAGUES.find(l=>l[1]>w);$('#league').insertAdjacentHTML('afterend','')};
 let resetArm=0;$('#bReset').onclick=()=>{if(Date.now()-resetArm>3000){resetArm=Date.now();toast('한 번 더 누르면 모든 기록이 지워집니다');return}S={tom:{},srs:{},steps:{},myDecks:S.myDecks,myScenes:S.myScenes};save();renderTop();renderSteps();renderLog();pick();toast('기록을 초기화했어요')};
 fillDeckSel();fillScene();fillVoiceSel();drawT();renderTop();renderSteps();pick();renderTalk();
