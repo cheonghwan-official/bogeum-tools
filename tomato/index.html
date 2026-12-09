@@ -7,19 +7,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 밝고 다정한 게임, 그러나 매일 쓰는 도구처럼 단정하게
-   IDEA: 집중 칸 - 10분 집중할 때마다 한 칸이 채워져 상자에 담긴다
-   PICTURE: 큰 원형 타이머(채워지는 색) + 상자에 쌓이는 아이콘 줄
-   COLOUR and TYPE: 빨강 주색, 초록 보조, 노랑 강조 / Do Hyeon 제목 + Noto Sans KR 본문
+/* VOICE: 조용하고 단정한, 매일 쓰는 공부 도구
+   IDEA: 원형 진행 링 하나가 10분을 채우고, 채운 만큼 오늘 기록이 쌓인다
+   PICTURE: 큰 원형 진행 링(남색 바탕 위 파랑) + 완료를 나타내는 원형 체크 아이콘 줄
+   COLOUR and TYPE: 남색 바탕, 파랑 진행, 초록은 '맞음' 표시에만 / Do Hyeon 제목 + Noto Sans KR 본문
    LAYOUT: 상단 타이머 무대, 아래 탭(루틴·카드·회화·자료·기록), 600px 이하 한 줄 */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1412);--soft:light-dark(#fff1ec,#2a1d1a);--ink:light-dark(#2a1512,#fbeee9);--mut:light-dark(#7a5a53,#c9aaa2);--red:#e8402a;--red2:light-dark(#c22f1c,#ff6a52);--leaf:light-dark(#2f8f46,#5cc477);--sun:#ffc531;--line:light-dark(#f1d6ce,#3d2b27)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f9fd,#11151c);--soft:light-dark(#edf1fa,#1a2029);--ink:light-dark(#1a1f2b,#e8edf6);--mut:light-dark(#66707f,#9aa5b8);--acc:#3d6df0;--acc2:light-dark(#2b55d4,#7fa1ff);--ok:light-dark(#1f8f63,#4ecfa0);--err:light-dark(#d93b3b,#ff7b7b);--focus:#ffc531;--line:light-dark(#e1e7f1,#29313d);--hd:light-dark(#1c2431,#151a23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,6vw,44px)}h2{font-size:28px;margin-bottom:12px}h3{font-size:21px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--red);color:#fff;padding:22px 0 26px}
+header{background:var(--hd);color:#fff;padding:22px 0 26px}
 header p{margin:4px 0 0;opacity:.92}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:18px}
 .timer{position:relative;aspect-ratio:1;max-width:300px;width:100%;justify-self:center}
@@ -29,24 +29,24 @@ header p{margin:4px 0 0;opacity:.92}
 .timer .t span{font-size:14px;opacity:.9}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 button{font:inherit;font-weight:500;min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--soft);color:var(--ink)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.pri{background:var(--sun);color:#2a1512}.leafb{background:var(--leaf);color:#fff}.ghost{background:transparent;border:2px solid currentColor}
-header .ghost{color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pri{background:var(--acc);color:#fff}.okb{background:var(--ok);color:#fff}.ghost{background:transparent;border:2px solid currentColor}
+header .pri{background:#fff;color:#151a23}header .ghost{color:#fff}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat{background:rgba(255,255,255,.16);border-radius:14px;padding:12px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:12px}
 .stat b{font:400 30px/1 "Do Hyeon";display:block}.stat span{font-size:13px}
-.crate{margin-top:12px;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px;min-height:52px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.crate{margin-top:12px;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;min-height:52px;display:flex;flex-wrap:wrap;gap:2px;align-items:center}
 .crate small{font-size:13px;opacity:.9;width:100%}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto}
 nav button{background:none;border-radius:0;border-bottom:3px solid transparent;padding:0 14px;flex:none;color:var(--mut)}
-nav button[aria-selected=true]{color:var(--red2);border-color:var(--red)}
+nav button[aria-selected=true]{color:var(--acc2);border-color:var(--acc)}
 section{display:none;padding:26px 0 48px}section.on{display:block}
 .card{background:var(--soft);border-radius:18px;padding:20px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.step .n{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-content:center;font:400 20px "Do Hyeon"}
-.step.done .n{background:var(--leaf)}.step p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.step .n{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-content:center;font:400 20px "Do Hyeon"}
+.step.done .n{background:var(--ok)}.step p{margin:2px 0 0;color:var(--mut);font-size:14px}
 .flash{min-height:190px;display:grid;place-content:center;text-align:center;gap:8px;cursor:pointer}
 .flash .en{font-size:clamp(22px,4.5vw,30px);font-weight:700}.flash .ko{font-size:18px;color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -55,15 +55,15 @@ section{display:none;padding:26px 0 48px}section.on{display:block}
 input,textarea,select{font:inherit;font-size:16px;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:180px}
 .bubble{max-width:86%;padding:12px 14px;border-radius:16px;margin:8px 0}
-.bubble.a{background:var(--soft)}.bubble.b{background:var(--leaf);color:#fff;margin-left:auto}
+.bubble.a{background:var(--soft)}.bubble.b{background:var(--acc);color:#fff;margin-left:auto}
 .bubble small{display:block;opacity:.8;font-size:13px}
-.fb{font-weight:700;margin-top:8px}.ok{color:var(--leaf)}.no{color:var(--red2)}
+.fb{font-weight:700;margin-top:8px}.ok{color:var(--ok)}.no{color:var(--err)}
 .wall{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
 .wall i{aspect-ratio:1;border-radius:4px;background:var(--line)}
-.wall i[data-v="1"]{background:#f7a493}.wall i[data-v="2"]{background:#ef6c55}.wall i[data-v="3"]{background:var(--red)}
+.wall i[data-v="1"]{background:light-dark(#c8d6fb,#28344d)}.wall i[data-v="2"]{background:light-dark(#8da9ef,#3a5385)}.wall i[data-v="3"]{background:var(--acc)}
 .league{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .league div{padding:10px 4px;border-radius:12px;text-align:center;background:var(--soft);font-size:13px}
-.league div.me{background:var(--red);color:#fff}
+.league div.me{background:var(--acc);color:#fff}
 .note{font-size:13px;color:var(--mut)}
 pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;font-size:14px;overflow-x:auto}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
@@ -80,13 +80,10 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
   <div class="stage">
    <div class="timer" id="timer">
     <svg viewBox="0 0 200 200" aria-hidden="true">
-     <path d="M100 40c-8-14-24-18-36-12 10 2 18 8 22 16-14-4-28 2-34 12 12-4 26-2 36 6" fill="#2f8f46"/>
-     <path d="M100 40c8-14 24-18 36-12-10 2-18 8-22 16 14-4 28 2 34 12-12-4-26-2-36 6" fill="#3aa356"/>
-     <circle cx="100" cy="116" r="76" fill="#b8321f"/>
-     <circle id="fill" cx="100" cy="116" r="76" fill="#ff5a3c" style="transition:opacity .5s"/>
-     <circle cx="100" cy="116" r="84" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="6"/>
-     <circle id="ring" cx="100" cy="116" r="84" fill="none" stroke="#ffc531" stroke-width="6" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="rotate(-90 100 116)"/>
-     <ellipse cx="70" cy="88" rx="16" ry="9" fill="rgba(255,255,255,.35)" transform="rotate(-30 70 88)"/>
+     <defs><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db9ff"/><stop offset="1" stop-color="#3d6df0"/></linearGradient></defs>
+     <circle id="fill" cx="100" cy="100" r="74" fill="#3d6df0" opacity=".06" style="transition:opacity .5s"/>
+     <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="9"/>
+     <circle id="ring" cx="100" cy="100" r="84" fill="none" stroke="url(#gRing)" stroke-width="9" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="rotate(-90 100 100)"/>
     </svg>
     <div class="t"><b id="clock">10:00</b><span id="tstate">시작을 누르세요</span></div>
    </div>
@@ -101,7 +98,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
      <button class="ghost" id="bStop">멈춤</button>
      <label class="row" style="gap:6px;font-size:14px"><input type="checkbox" id="auto" style="width:22px;height:22px"> 끝나면 자동 반복</label>
     </div>
-    <div class="crate" id="crate"><small>오늘의 상자</small></div>
+    <div class="crate" id="crate"><small>오늘 집중 기록</small></div>
     <p class="note" style="color:#fff;opacity:.85;margin:8px 0 0">다른 탭·앱으로 나가면 타이머가 자동으로 멈춥니다. 순수 집중 시간만 셉니다.</p>
    </div>
   </div>
@@ -133,7 +130,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
  <div id="typeArea" style="display:none;margin-top:10px"><input id="typeIn" placeholder="영어로 말하듯 입력하세요" autocomplete="off"><div id="typeFb" class="fb"></div></div>
  <div class="row" style="margin-top:12px">
   <button id="bSpeak">듣기</button><button id="bSlow">천천히</button>
-  <button class="leafb" id="bKnow">알았다</button><button class="pri" id="bDont">다시</button>
+  <button class="okb" id="bKnow">알았다</button><button class="pri" id="bDont">다시</button>
  </div>
  <p class="note" id="cardInfo"></p>
 </section>
@@ -167,7 +164,7 @@ B: 내 영어 대사 | 한국어 뜻
   <div class="card">
    <h3>3. 결과 붙여넣기</h3>
    <textarea id="paste" placeholder="NotebookLM 답을 그대로 붙여넣으세요"></textarea>
-   <div class="row" style="margin-top:10px"><button class="leafb" id="bImport">가져오기</button><button id="bClearMine">내가 넣은 자료 지우기</button></div>
+   <div class="row" style="margin-top:10px"><button class="okb" id="bImport">가져오기</button><button id="bClearMine">내가 넣은 자료 지우기</button></div>
    <p class="fb" id="impFb"></p>
   </div>
  </div>
@@ -236,7 +233,7 @@ try{if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=fillVoiceSel}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='log')renderLog();if(b.dataset.t==='talk'&&!talkPlayed){talkPlayed=true;setTimeout(()=>{const L=lines();if(L[0]&&L[0][0]==='A')say(L[0][1])},150)}});
 /* 타이머 */
 const LEN=600;let left=LEN,run=null;
-const drawT=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');const p=1-left/LEN;$('#ring').style.strokeDashoffset=527.8*(1-p);$('#fill').style.opacity=.25+.75*p};
+const drawT=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');const p=1-left/LEN;$('#ring').style.strokeDashoffset=527.8*(1-p);$('#fill').style.opacity=.06+.16*p};
 const stop=(msg)=>{clearInterval(run);run=null;$('#tstate').textContent=msg||'멈춤';$('#bStart').textContent=left<LEN?'이어서':'10분 시작'};
 const start=()=>{if(run)return;$('#tstate').textContent='집중 중';$('#bStart').textContent='진행 중';run=setInterval(()=>{left--;drawT();if(left<=0){earn();left=LEN;drawT();if($('#auto').checked){$('#tstate').textContent='다음 10분 진행 중'}else stop('10분 완료!')}},1000)};
 const earn=()=>{const d=today();S.tom[d]=(S.tom[d]||0)+1;save();renderTop();toast('10분 완료! 오늘 '+S.tom[d]+'회')};
@@ -247,8 +244,8 @@ const weekCount=()=>{let n=0;const d=new Date();const dow=(d.getDay()+6)%7;for(l
 const LEAGUES=[['씨앗',0],['새싹',5],['줄기',15],['꽃',30],['열매',50]];
 const league=n=>LEAGUES.filter(l=>n>=l[1]).pop()[0];
 const streak=()=>{let n=0,d=today();if(!S.tom[d])d=addDays(d,-1);while(S.tom[d]){n++;d=addDays(d,-1)}return n};
-const tomSvg='<svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="14" fill="#e8402a"/><path d="M20 10l-6-3 2 5-6 1 6 2M20 10l6-3-2 5 6 1-6 2" fill="#2f8f46"/><ellipse cx="14" cy="18" rx="4" ry="2.4" fill="rgba(255,255,255,.4)"/></svg>';
-const renderTop=()=>{const n=S.tom[today()]||0;$('#sToday').textContent=n;$('#sStreak').textContent=streak();$('#sLeague').textContent=league(weekCount());$('#crate').innerHTML='<small>오늘의 상자'+(n?'':' · 첫 집중은 10분이면 됩니다')+'</small>'+tomSvg.repeat(Math.min(n,24))+(n>24?' +'+(n-24):'')};
+const doneSvg='<svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#7fa1ff" stroke-width="2.5"/><path d="M13 20.5l4.7 4.7 9.3-9.9" fill="none" stroke="#b9cdff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const renderTop=()=>{const n=S.tom[today()]||0;$('#sToday').textContent=n;$('#sStreak').textContent=streak();$('#sLeague').textContent=league(weekCount());$('#crate').innerHTML='<small>오늘 집중 기록'+(n?'':' · 첫 집중은 10분이면 됩니다')+'</small>'+doneSvg.repeat(Math.min(n,24))+(n>24?' +'+(n-24):'')};
 /* 루틴 */
 const STEPS=[['듣기 입력','영상이나 카드 [듣기]로 오늘 표현을 귀에 넣기. 자막 없이 한 번, 자막 보고 한 번.'],['쉐도잉','[듣기] 직후 0.5초 늦게 그림자처럼 따라 말하기. [천천히]로 시작해 원래 속도까지.'],['카드 인출','표현 카드를 입력 모드로. 한국어만 보고 영어를 꺼내기. 막히면 [다시].'],['상황 회화','상황 하나를 골라 내 대사를 소리 내 말하고 입력하기. 끝까지 가면 완주.']];
 const renderSteps=()=>{const d=S.steps[today()]||{};$('#steps').innerHTML=STEPS.map((s,i)=>'<div class="step'+(d[i]?' done':'')+'"><div class="n">'+(i+1)+'</div><div><b>'+s[0]+'</b><p>'+s[1]+'</p></div><button data-i="'+i+'">'+(d[i]?'완료됨':'완료 표시')+'</button></div>').join('');document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>{const t=today();S.steps[t]=S.steps[t]||{};S.steps[t][b.dataset.i]=!S.steps[t][b.dataset.i];const all=STEPS.every((_,i)=>S.steps[t][i]);if(all&&!S.steps[t].bonus){S.steps[t].bonus=1;S.tom[t]=(S.tom[t]||0)+1;toast('루틴 완주 보너스!')}save();renderSteps();renderTop()})};
