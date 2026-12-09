@@ -8,9 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 밝고 다정한 게임, 그러나 매일 쓰는 도구처럼 단정하게
-   IDEA: 텃밭 상자 - 10분 집중할 때마다 토마토가 하나씩 익어 상자에 담긴다
-   PICTURE: 큰 토마토 타이머(익어가는 색) + 상자에 쌓이는 토마토 줄
-   COLOUR and TYPE: 토마토 빨강 주색, 잎 초록 보조, 햇살 노랑 강조 / Do Hyeon 제목 + Noto Sans KR 본문
+   IDEA: 집중 칸 - 10분 집중할 때마다 한 칸이 채워져 상자에 담긴다
+   PICTURE: 큰 원형 타이머(채워지는 색) + 상자에 쌓이는 아이콘 줄
+   COLOUR and TYPE: 빨강 주색, 초록 보조, 노랑 강조 / Do Hyeon 제목 + Noto Sans KR 본문
    LAYOUT: 상단 타이머 무대, 아래 탭(루틴·카드·회화·자료·기록), 600px 이하 한 줄 */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b1412);--soft:light-dark(#fff1ec,#2a1d1a);--ink:light-dark(#2a1512,#fbeee9);--mut:light-dark(#7a5a53,#c9aaa2);--red:#e8402a;--red2:light-dark(#c22f1c,#ff6a52);--leaf:light-dark(#2f8f46,#5cc477);--sun:#ffc531;--line:light-dark(#f1d6ce,#3d2b27)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -76,7 +76,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
 <header>
  <div class="wrap">
   <h1>이지 영어회화</h1>
-  <p>10분 집중하면 토마토 하나. 듣고, 따라 하고, 내 입으로 말하기까지.</p>
+  <p>10분 집중하면 한 칸. 듣고, 따라 하고, 내 입으로 말하기까지.</p>
   <div class="stage">
    <div class="timer" id="timer">
     <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -92,7 +92,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
    </div>
    <div>
     <div class="stats">
-     <div class="stat"><b id="sToday">0</b><span>오늘 토마토</span></div>
+     <div class="stat"><b id="sToday">0</b><span>오늘 집중</span></div>
      <div class="stat"><b id="sStreak">0</b><span>연속 일수</span></div>
      <div class="stat"><b id="sLeague">씨앗</b><span>이번 주 리그</span></div>
     </div>
@@ -116,7 +116,7 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
 </div></nav>
 <main class="wrap">
 <section id="routine" class="on">
- <h2>하루 30분, 토마토 3개 루틴</h2>
+ <h2>하루 30분, 3회 루틴</h2>
  <p class="note">입력(듣기) → 모방(쉐도잉) → 인출(카드) → 출력(회화). 단계마다 10분 타이머 하나씩 돌리세요.</p>
  <div id="steps"></div>
  <div class="card" style="margin-top:18px">
@@ -174,9 +174,9 @@ B: 내 영어 대사 | 한국어 뜻
 </section>
 <section id="log">
  <h2>기록과 리그</h2>
- <h3>최근 8주 토마토 벽</h3>
+ <h3>최근 8주 집중 기록</h3>
  <div class="wall" id="wall" style="margin:12px 0 20px"></div>
- <h3>이번 주 리그 (주간 토마토 수)</h3>
+ <h3>이번 주 리그 (주간 집중 횟수)</h3>
  <div class="league" id="league" style="margin:12px 0"></div>
  <p class="note">진행 기록은 이 기기의 브라우저에만 저장됩니다. 다른 사람은 같은 링크를 열면 자기 기록으로 따로 시작합니다.</p>
  <div class="row"><button id="bReset">기록 전체 초기화</button></div>
@@ -238,8 +238,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 const LEN=600;let left=LEN,run=null;
 const drawT=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');const p=1-left/LEN;$('#ring').style.strokeDashoffset=527.8*(1-p);$('#fill').style.opacity=.25+.75*p};
 const stop=(msg)=>{clearInterval(run);run=null;$('#tstate').textContent=msg||'멈춤';$('#bStart').textContent=left<LEN?'이어서':'10분 시작'};
-const start=()=>{if(run)return;$('#tstate').textContent='집중 중';$('#bStart').textContent='진행 중';run=setInterval(()=>{left--;drawT();if(left<=0){earn();left=LEN;drawT();if($('#auto').checked){$('#tstate').textContent='다음 토마토 진행 중'}else stop('토마토 수확!')}},1000)};
-const earn=()=>{const d=today();S.tom[d]=(S.tom[d]||0)+1;save();renderTop();toast('토마토 하나 수확! 오늘 '+S.tom[d]+'개')};
+const start=()=>{if(run)return;$('#tstate').textContent='집중 중';$('#bStart').textContent='진행 중';run=setInterval(()=>{left--;drawT();if(left<=0){earn();left=LEN;drawT();if($('#auto').checked){$('#tstate').textContent='다음 10분 진행 중'}else stop('10분 완료!')}},1000)};
+const earn=()=>{const d=today();S.tom[d]=(S.tom[d]||0)+1;save();renderTop();toast('10분 완료! 오늘 '+S.tom[d]+'회')};
 $('#bStart').onclick=start;$('#bStop').onclick=()=>stop();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stop('자리 비움으로 멈춤')});
 /* 상단 통계 */
@@ -248,10 +248,10 @@ const LEAGUES=[['씨앗',0],['새싹',5],['줄기',15],['꽃',30],['열매',50]]
 const league=n=>LEAGUES.filter(l=>n>=l[1]).pop()[0];
 const streak=()=>{let n=0,d=today();if(!S.tom[d])d=addDays(d,-1);while(S.tom[d]){n++;d=addDays(d,-1)}return n};
 const tomSvg='<svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="14" fill="#e8402a"/><path d="M20 10l-6-3 2 5-6 1 6 2M20 10l6-3-2 5 6 1-6 2" fill="#2f8f46"/><ellipse cx="14" cy="18" rx="4" ry="2.4" fill="rgba(255,255,255,.4)"/></svg>';
-const renderTop=()=>{const n=S.tom[today()]||0;$('#sToday').textContent=n;$('#sStreak').textContent=streak();$('#sLeague').textContent=league(weekCount());$('#crate').innerHTML='<small>오늘의 상자'+(n?'':' · 첫 토마토는 10분이면 됩니다')+'</small>'+tomSvg.repeat(Math.min(n,24))+(n>24?' +'+(n-24):'')};
+const renderTop=()=>{const n=S.tom[today()]||0;$('#sToday').textContent=n;$('#sStreak').textContent=streak();$('#sLeague').textContent=league(weekCount());$('#crate').innerHTML='<small>오늘의 상자'+(n?'':' · 첫 집중은 10분이면 됩니다')+'</small>'+tomSvg.repeat(Math.min(n,24))+(n>24?' +'+(n-24):'')};
 /* 루틴 */
 const STEPS=[['듣기 입력','영상이나 카드 [듣기]로 오늘 표현을 귀에 넣기. 자막 없이 한 번, 자막 보고 한 번.'],['쉐도잉','[듣기] 직후 0.5초 늦게 그림자처럼 따라 말하기. [천천히]로 시작해 원래 속도까지.'],['카드 인출','표현 카드를 입력 모드로. 한국어만 보고 영어를 꺼내기. 막히면 [다시].'],['상황 회화','상황 하나를 골라 내 대사를 소리 내 말하고 입력하기. 끝까지 가면 완주.']];
-const renderSteps=()=>{const d=S.steps[today()]||{};$('#steps').innerHTML=STEPS.map((s,i)=>'<div class="step'+(d[i]?' done':'')+'"><div class="n">'+(i+1)+'</div><div><b>'+s[0]+'</b><p>'+s[1]+'</p></div><button data-i="'+i+'">'+(d[i]?'완료됨':'완료 표시')+'</button></div>').join('');document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>{const t=today();S.steps[t]=S.steps[t]||{};S.steps[t][b.dataset.i]=!S.steps[t][b.dataset.i];const all=STEPS.every((_,i)=>S.steps[t][i]);if(all&&!S.steps[t].bonus){S.steps[t].bonus=1;S.tom[t]=(S.tom[t]||0)+1;toast('루틴 완주 보너스 토마토!')}save();renderSteps();renderTop()})};
+const renderSteps=()=>{const d=S.steps[today()]||{};$('#steps').innerHTML=STEPS.map((s,i)=>'<div class="step'+(d[i]?' done':'')+'"><div class="n">'+(i+1)+'</div><div><b>'+s[0]+'</b><p>'+s[1]+'</p></div><button data-i="'+i+'">'+(d[i]?'완료됨':'완료 표시')+'</button></div>').join('');document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>{const t=today();S.steps[t]=S.steps[t]||{};S.steps[t][b.dataset.i]=!S.steps[t][b.dataset.i];const all=STEPS.every((_,i)=>S.steps[t][i]);if(all&&!S.steps[t].bonus){S.steps[t].bonus=1;S.tom[t]=(S.tom[t]||0)+1;toast('루틴 완주 보너스!')}save();renderSteps();renderTop()})};
 /* 카드 (라이트너 5상자) */
 let typeMode=false,cur=null,shown=false;
 const cid=(deck,en)=>deck+'::'+en;
@@ -298,7 +298,7 @@ $('#bImport').onclick=()=>{const txt=$('#paste').value;let deck=null,scene=null,
  $('#impFb').className='fb '+(nd+ns?'ok':'no');$('#impFb').textContent=nd+ns?'표현 '+nd+'개, 회화 '+ns+'줄을 넣었어요. 카드·회화 탭에서 "내 자료"를 고르세요.':'형식을 못 찾았어요. "# 덱:", "## 상황:", "영어 | 한국어" 형식인지 확인해 주세요.';fillDeckSel();fillScene()};
 let clearArm=0;$('#bClearMine').onclick=()=>{if(Date.now()-clearArm>3000){clearArm=Date.now();toast('한 번 더 누르면 지웁니다');return}S.myDecks={};S.myScenes={};save();fillDeckSel();fillScene();pick();toast('내 자료를 지웠어요')};
 /* 기록 */
-const renderLog=()=>{let h='';for(let i=55;i>=0;i--){const d=addDays(today(),-i);const n=S.tom[d]||0;h+='<i title="'+d+' · '+n+'개" data-v="'+(n>=3?3:n)+'"></i>'}$('#wall').innerHTML=h;
+const renderLog=()=>{let h='';for(let i=55;i>=0;i--){const d=addDays(today(),-i);const n=S.tom[d]||0;h+='<i title="'+d+' · '+n+'회" data-v="'+(n>=3?3:n)+'"></i>'}$('#wall').innerHTML=h;
  const w=weekCount(),me=league(w);$('#league').innerHTML=LEAGUES.map(l=>'<div class="'+(l[0]===me?'me':'')+'"><b>'+l[0]+'</b><br>'+l[1]+'개+</div>').join('');
  const nx=LEAGUES.find(l=>l[1]>w);$('#league').insertAdjacentHTML('afterend','')};
 let resetArm=0;$('#bReset').onclick=()=>{if(Date.now()-resetArm>3000){resetArm=Date.now();toast('한 번 더 누르면 모든 기록이 지워집니다');return}S={tom:{},srs:{},steps:{},myDecks:S.myDecks,myScenes:S.myScenes};save();renderTop();renderSteps();renderLog();pick();toast('기록을 초기화했어요')};
