@@ -24,6 +24,7 @@ header p{margin:4px 0 0;opacity:.92}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:18px}
 .timer{position:relative;aspect-ratio:1;max-width:300px;width:100%;justify-self:center}
 .timer svg{width:100%;height:100%;display:block}
+.timer #ring{filter:drop-shadow(0 0 6px rgba(97,137,255,.45))}
 .timer .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;pointer-events:none}
 .timer .t b{font:400 clamp(44px,10vw,64px)/1 "Do Hyeon";display:block}
 .timer .t span{font-size:14px;opacity:.9}
@@ -80,8 +81,9 @@ pre{white-space:pre-wrap;background:var(--soft);padding:14px;border-radius:12px;
   <div class="stage">
    <div class="timer" id="timer">
     <svg viewBox="0 0 200 200" aria-hidden="true">
-     <defs><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db9ff"/><stop offset="1" stop-color="#3d6df0"/></linearGradient></defs>
-     <circle id="fill" cx="100" cy="100" r="74" fill="#3d6df0" opacity=".06" style="transition:opacity .5s"/>
+     <defs><linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9db9ff"/><stop offset="1" stop-color="#3d6df0"/></linearGradient>
+      <radialGradient id="gFill"><stop offset="0" stop-color="#7ea3ff" stop-opacity=".22"/><stop offset="1" stop-color="#7ea3ff" stop-opacity="0"/></radialGradient></defs>
+     <circle id="fill" cx="100" cy="100" r="82" fill="url(#gFill)" opacity="0" style="transition:opacity .6s"/>
      <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="9"/>
      <circle id="ring" cx="100" cy="100" r="84" fill="none" stroke="url(#gRing)" stroke-width="9" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="527.8" transform="rotate(-90 100 100)"/>
     </svg>
@@ -233,7 +235,7 @@ try{if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=fillVoiceSel}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));if(b.dataset.t==='log')renderLog();if(b.dataset.t==='talk'&&!talkPlayed){talkPlayed=true;setTimeout(()=>{const L=lines();if(L[0]&&L[0][0]==='A')say(L[0][1])},150)}});
 /* 타이머 */
 const LEN=600;let left=LEN,run=null;
-const drawT=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');const p=1-left/LEN;$('#ring').style.strokeDashoffset=527.8*(1-p);$('#fill').style.opacity=.06+.16*p};
+const drawT=()=>{const m=Math.floor(left/60),s=left%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');const p=1-left/LEN;$('#ring').style.strokeDashoffset=527.8*(1-p);$('#fill').style.opacity=.35+.65*p};
 const stop=(msg)=>{clearInterval(run);run=null;$('#tstate').textContent=msg||'멈춤';$('#bStart').textContent=left<LEN?'이어서':'10분 시작'};
 const start=()=>{if(run)return;$('#tstate').textContent='집중 중';$('#bStart').textContent='진행 중';run=setInterval(()=>{left--;drawT();if(left<=0){earn();left=LEN;drawT();if($('#auto').checked){$('#tstate').textContent='다음 10분 진행 중'}else stop('10분 완료!')}},1000)};
 const earn=()=>{const d=today();S.tom[d]=(S.tom[d]||0)+1;save();renderTop();toast('10분 완료! 오늘 '+S.tom[d]+'회')};
